@@ -1,0 +1,9 @@
+{
+  "mcp": {
+    "edaq": {
+      "type": "local",
+      "command": ["python", "-m", "edaq.agent.cli", "mcp"],
+      "enabled": true
+    }
+  }
+}

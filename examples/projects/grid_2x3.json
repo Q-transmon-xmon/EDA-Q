@@ -1,0 +1,50 @@
+{
+  "schema_version": 2,
+  "name": "grid_2x3",
+  "topology": {
+    "nodes": ["Q00", "Q01", "Q02", "Q03", "Q04", "Q05"],
+    "positions": {
+      "Q00": [0, 0], "Q01": [1, 0], "Q02": [2, 0],
+      "Q03": [0, 1], "Q04": [1, 1], "Q05": [2, 1]
+    },
+    "edges": [
+      ["Q00", "Q01"], ["Q01", "Q02"], ["Q03", "Q04"], ["Q04", "Q05"],
+      ["Q00", "Q03"], ["Q01", "Q04"], ["Q02", "Q05"]
+    ]
+  },
+  "profiles": {
+    "qfoundry_geosynth": {
+      "backend": "qfoundry",
+      "pitch_m": 0.003,
+      "model": "qfoundry.fixed_qubit",
+      "coupler": "floating_bridge",
+      "routing": {"algorithm": "geosynth", "package_layout": "four_sides"}
+    },
+    "qfoundry": {
+      "backend": "qfoundry",
+      "pitch_m": 0.003,
+      "model": "qfoundry.fixed_qubit",
+      "coupler": "floating_bridge",
+      "routing": {"package_layout": "four_sides"}
+    },
+    "metal": {
+      "backend": "metal",
+      "pitch_m": 0.003,
+      "model": "metal.qubits.TransmonPocket6",
+      "devices": {"Q01": "metal.qubits.TransmonCross"}
+    },
+    "qpdk": {
+      "backend": "qpdk",
+      "pitch_m": 0.002,
+      "chip_size_m": [0.006, 0.004],
+      "rotations_deg": {"Q03": 180, "Q04": 180, "Q05": 180}
+    },
+    "kqcircuits": {
+      "backend": "kqcircuits",
+      "pitch_m": 0.002,
+      "chip_size_m": [0.009, 0.006],
+      "role": "resonator",
+      "model": "kqc.qubits.Swissmon"
+    }
+  }
+}

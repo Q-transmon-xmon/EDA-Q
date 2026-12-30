@@ -1,0 +1,14 @@
+{
+  "source": "qf36_tunable_20261130_rechecked/layout-data/junction-resistance.json",
+  "specific_capacitance_fF_per_um2": 50,
+  "specific_capacitance_window_fF_per_um2": [
+    45,
+    55
+  ],
+  "RA_ohm_um2": 1100,
+  "RA_window_ohm_um2": [
+    1078,
+    1122
+  ],
+  "independent_junction_mismatch_specified": false
+}

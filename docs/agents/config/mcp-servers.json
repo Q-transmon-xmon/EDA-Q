@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "edaq": {
+      "command": "python",
+      "args": ["-m", "edaq.agent.cli", "mcp"]
+    }
+  }
+}

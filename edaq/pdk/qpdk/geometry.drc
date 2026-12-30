@@ -1,0 +1,32 @@
+# EDA-Q local geometry checks for QPDK's published mask model.
+source($edaq_input, $edaq_cell)
+report("EDA-Q QPDK local geometry", $edaq_report)
+
+half_x = $edaq_half_x.to_f
+half_y = $edaq_half_y.to_f
+die = polygon_layer
+die.insert(box(-half_x.um, -half_y.um, half_x.um, half_y.um))
+jj = input(20, 0)
+nanowire = input(25, 0)
+ebeam = (jj + nanowire + input(21, 0) + input(22, 0)).merged.sized(2.0.um)
+
+# Measure the blanket film and open slots separately. Filter proximity
+# markers after measurement so the exemption does not cut new slot edges.
+[["M1", 1], ["M2", 2], ["MB", 3], ["MB2", 4]].each do |name, number|
+  draw = input(number, 0)
+  etch = input(number, 1)
+  next if draw.is_empty? && etch.is_empty?
+  substrate = case name
+              when "M2", "MB2" then input(96, 0).merged
+              else input(95, 0).merged
+              end
+  outline = substrate.is_empty? ? die : substrate
+  film = outline - etch
+  slots = etch - draw
+  film.width(2.0.um).polygons(1.dbu).not_interacting(ebeam).output("#{name}.W.1", "Blanket-film width below 2 um")
+  slots.width(2.0.um).polygons(1.dbu).not_interacting(ebeam).output("#{name}.S.1", "Etch-slot width below 2 um")
+end
+
+nanowire.merged.width(0.04.um).output("NBTHIN.W.1", "Nanowire width below 0.04 um")
+nanowire.merged.space(0.09.um).output("NBTHIN.S.1", "Nanowire spacing below 0.09 um")
+jj.merged.width(0.09.um).output("JJ.W.1", "Junction width below 0.09 um")

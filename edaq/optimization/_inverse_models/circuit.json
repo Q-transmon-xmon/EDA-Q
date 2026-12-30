@@ -1,0 +1,32 @@
+{
+  "version": "A9.fixed_external_LC.v1",
+  "active_nodes": [
+    "x1",
+    "r1",
+    "x2",
+    "r2"
+  ],
+  "fixed": {
+    "LJ_nH": [
+      13.960802184695622,
+      13.42659768056189
+    ],
+    "Cj_fF": [
+      0.0,
+      0.0
+    ],
+    "ng": [
+      0.0,
+      0.0
+    ],
+    "external_C_fF": [
+      357.1428571428571,
+      342.4657534246575
+    ],
+    "external_L_nH": [
+      1.143343233350539,
+      1.1622677775802488
+    ]
+  },
+  "scope": "Lossless ideal readout circuit; no real cavity, ports, kappa, readout fidelity, T1/T2 or gate claims"
+}

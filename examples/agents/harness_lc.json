@@ -1,0 +1,14 @@
+{
+  "tool": "edaq_circuit_solve",
+  "arguments": {
+    "name": "lc_reference",
+    "node_names": ["island"],
+    "elements": [
+      {"kind": "C", "u": 1, "v": 0, "value": {"value": 100, "unit": "fF"}},
+      {"kind": "L", "u": 1, "v": 0, "value": {"value": 10, "unit": "nH"}}
+    ]
+  },
+  "targets": {
+    "mode.1": {"value": 5.0329, "unit": "GHz", "tolerance": 0.001}
+  }
+}

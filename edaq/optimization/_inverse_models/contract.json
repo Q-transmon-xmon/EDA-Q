@@ -1,0 +1,189 @@
+{
+  "geometry": {
+    "names": [
+      "cross_length1",
+      "cross_width1",
+      "claw_length1",
+      "cross_length2",
+      "cross_width2",
+      "claw_length2",
+      "IDC_length",
+      "IDC_width",
+      "IDC_gap"
+    ],
+    "unit": "um",
+    "low": [
+      186,
+      28,
+      156,
+      127,
+      28,
+      78,
+      9.2,
+      5.64,
+      3.5
+    ],
+    "high": [
+      200,
+      32,
+      174,
+      150,
+      32,
+      99,
+      11.75,
+      10.23,
+      6.28
+    ],
+    "G1": {
+      "L2_min": 0.35,
+      "coordinate_change_min": 0.1,
+      "changed_dimensions_min": 4,
+      "changed_blocks_min": 2,
+      "top2_squared_share_max": 0.75,
+      "all3_pairs": true
+    },
+    "blocks": [
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        3,
+        4,
+        5
+      ],
+      [
+        6,
+        7,
+        8
+      ]
+    ],
+    "original_CAD_required": true,
+    "unknown_not_legal": true,
+    "no_anchor_or_training_copy": true
+  },
+  "metrics": [
+    "f1_GHz",
+    "f2_GHz",
+    "alpha1_MHz",
+    "alpha2_MHz",
+    "g12_MHz",
+    "gr1_MHz",
+    "gr2_MHz"
+  ],
+  "hashes": {
+    "N646_seed11_step0600.pt": "6f8d81e8a4e384cf562e3bd89b72c5e24df13b3608bf6f10b30b0c8493994f31",
+    "N646_condition_scaler.json": "6ab1c34cf339009c0c56a02dadb546f88835cef9dca467750f908ecbc829a63d",
+    "S_loss.pt": "5f4a0e00b32466c4c2095856c2d1159b43f086a822b810bb9b17eba0561b9669"
+  },
+  "circuit": {
+    "version": "A9.fixed_external_LC.v1",
+    "active_nodes": [
+      "x1",
+      "r1",
+      "x2",
+      "r2"
+    ],
+    "fixed": {
+      "LJ_nH": [
+        13.960802184695622,
+        13.42659768056189
+      ],
+      "Cj_fF": [
+        0.0,
+        0.0
+      ],
+      "ng": [
+        0.0,
+        0.0
+      ],
+      "external_C_fF": [
+        357.1428571428571,
+        342.4657534246575
+      ],
+      "external_L_nH": [
+        1.143343233350539,
+        1.1622677775802488
+      ]
+    }
+  },
+  "qubit": {
+    "pos_x": "-1500um",
+    "pos_y": "1200um",
+    "orientation": "-90",
+    "chip": "main",
+    "layer": "1",
+    "connection_pads": {
+      "readout": {
+        "connector_type": "0",
+        "claw_length": "160um",
+        "ground_spacing": "10um",
+        "claw_width": "15um",
+        "claw_gap": "5.1um",
+        "claw_cpw_length": "40um",
+        "claw_cpw_width": "10um",
+        "connector_location": "90"
+      }
+    },
+    "cross_width": "30um",
+    "cross_length": "310um",
+    "cross_gap": "30um",
+    "hfss_inductance": 9.686e-09,
+    "hfss_capacitance": 0,
+    "hfss_resistance": 0,
+    "hfss_mesh_kw_jj": 7e-06,
+    "q3d_inductance": "10nH",
+    "q3d_capacitance": 0,
+    "q3d_resistance": 0,
+    "q3d_mesh_kw_jj": 7e-06,
+    "gds_cell_name": "my_other_junction",
+    "aedt_q3d_inductance": 1e-08,
+    "aedt_q3d_capacitance": 0,
+    "aedt_hfss_inductance": 9.686e-09,
+    "aedt_hfss_capacitance": 0
+  },
+  "idc": {
+    "pos_x": "0um",
+    "pos_y": "0um",
+    "orientation": "0",
+    "north_cpw_length": "6um",
+    "north_cpw_width": "2.2um",
+    "north_cpw_gap": "2um",
+    "north_cpw_radius": "1um",
+    "north_cpw_etch_radius": "1um",
+    "north_cpw_xpos_offset": "0um",
+    "north_cpw_maintain_gap": true,
+    "south_cpw_length": "6um",
+    "south_cpw_width": "2.2um",
+    "south_cpw_gap": "2um",
+    "south_cpw_radius": "1um",
+    "south_cpw_etch_radius": "1um",
+    "south_cpw_xpos_offset": "0um",
+    "south_cpw_maintain_gap": true,
+    "north_spine_width": "4um",
+    "north_west_spine_radius": "1um",
+    "north_east_spine_radius": "1um",
+    "north_west_spine_etch_radius": "1um",
+    "north_east_spine_etch_radius": "1um",
+    "south_spine_width": "4um",
+    "south_west_spine_radius": "1um",
+    "south_east_spine_radius": "1um",
+    "south_west_spine_etch_radius": "1um",
+    "south_east_spine_etch_radius": "1um",
+    "north_gap_ground": "4um",
+    "south_gap_ground": "4um",
+    "east_gap_ground": "4um",
+    "west_gap_ground": "4um",
+    "finger_length": "8um",
+    "finger_width": "4um",
+    "finger_gap_north_south": "3um",
+    "finger_gap_east_west": "3um",
+    "finger_radius": "2.0um",
+    "finger_etch_radius": "5.0um",
+    "finger_edge_gap_radius": "1um",
+    "finger_count": "2",
+    "layer": "1",
+    "chip": "main"
+  }
+}

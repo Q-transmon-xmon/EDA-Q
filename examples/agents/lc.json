@@ -1,0 +1,8 @@
+{
+  "name": "lc_reference",
+  "node_names": ["island"],
+  "elements": [
+    {"kind": "C", "u": 1, "v": 0, "value": {"value": 100, "unit": "fF"}},
+    {"kind": "L", "u": 1, "v": 0, "value": {"value": 10, "unit": "nH"}}
+  ]
+}

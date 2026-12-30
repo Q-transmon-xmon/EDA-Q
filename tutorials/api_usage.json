@@ -1,0 +1,2222 @@
+{
+  "edaq.agent.tools.call_tool": {
+    "code": "from edaq.agent import call_tool\nreply = call_tool('edaq_harness_plan', {'tool': 'edaq_circuit_solve', 'arguments': args})\nassert reply['ok'] and 'lc_reference' in reply['result']['check_order']",
+    "note": "安装 agent extra 后沿用 LC 示例。plan 只预览经验和核验顺序，run 执行并写入工作区。run 验证失败时 ok 为假，result 中保留 run_id 和诊断。"
+  },
+  "edaq.agent.tools.list_tools": {
+    "code": "from edaq.agent import list_tools\nprint([tool['name'] for tool in list_tools()])",
+    "note": "安装 agent extra 后读取 CLI 和 MCP 共用的工具声明，包括 Harness 接受的领域操作、参数结构和目标容差。"
+  },
+  "edaq.compiler.compile_circuit": {
+    "code": "compatibility_design = compile_circuit(spec, __import__('edaq.layout', fromlist=['place_topology']).place_topology(graph), pdk=routed.pdk, name='compatibility_only')",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.core.component.Component": {
+    "code": "class TutorialRectangle(Component):\n    def make(self):\n        self.add_geometry(create_rectangle((self.pos_x, self.pos_y), 20e-6, 10e-6), \"base_metal\")\nitem = design.add_component(TutorialRectangle, \"custom_rectangle\")",
+    "note": "继承 Component 并实现 make；由 Design 分配 id、解析参数和管理几何。"
+  },
+  "edaq.core.component.Component.add_geometry": {
+    "code": "self.add_geometry(LineString([(0, 0), (100e-6, 0)]), \"base_metal\", width_m=10e-6)",
+    "note": "物理线条使用米制线宽生成实体掩膜，可通过 chip 选择已登记的目标芯片。"
+  },
+  "edaq.core.component.Component.add_port": {
+    "code": "shape.add_port('legacy', (0, 0), 0, width=1e-05, gap=6e-06)",
+    "note": "沿用本 Notebook 主示例的前置变量；Add connection port."
+  },
+  "edaq.core.component.Component.add_refpoint": {
+    "code": "shape.add_refpoint('center', (0, 0))",
+    "note": "沿用本 Notebook 主示例的前置变量；Add reference point for alignment."
+  },
+  "edaq.core.component.Component.add_terminal": {
+    "code": "shape.add_terminal(\"extra\", (0, 0), 0, role=\"drive\", unused=\"external\")",
+    "note": "使用本节已创建的对象；add_terminal"
+  },
+  "edaq.core.component.Component.get_bounding_box": {
+    "code": "print(shape.get_bounding_box(), shape.get_contact_points())",
+    "note": "沿用本 Notebook 主示例的前置变量；Get component bounding box."
+  },
+  "edaq.core.component.Component.get_contact_points": {
+    "code": "contacts = shape.get_contact_points()",
+    "note": "使用本节已创建的对象；get_contact_points"
+  },
+  "edaq.core.component.Component.get_terminal": {
+    "code": "shape.add_terminal(\"reference_drive\", (0, 0), 0, role=\"drive\", unused=\"external\")\nterminal = shape.get_terminal(\"reference_drive\")\nassert terminal.supports(\"drive\", \"electrical\")",
+    "note": "rebuild 会清理先前登记的端子；先登记再按名称读取，避免引用已删除的端子。"
+  },
+  "edaq.core.component.Component.make": {
+    "code": "design.rebuild(\"shape\")",
+    "note": "抽象生命周期钩子；在子类中实现，由 Design.rebuild 调用。"
+  },
+  "edaq.core.component.Component.update_options": {
+    "code": "shape.update_options(width='150um')",
+    "note": "解析参数并重建；未知参数报错。构建失败恢复此前选项、几何、端口与连接，可修正后继续操作。 已使用端口必须保持原有几何位置和接口；拒绝不兼容的编辑并回滚。"
+  },
+  "edaq.core.component_types.Coupler": {
+    "code": "from edaq.elements.couplers.capacitive_coupler import CapacitiveCoupler\nitem = design.add_component(CapacitiveCoupler, \"concrete_Coupler\")\nassert isinstance(item, Coupler)",
+    "note": "组件分类基类；实例化其具体子类，并实现/继承对应的端口协议。"
+  },
+  "edaq.core.component_types.Coupler.get_contact_points": {
+    "code": "from edaq.elements.couplers.capacitive_coupler import CapacitiveCoupler\nitem = design.add_component(CapacitiveCoupler, \"concrete_Coupler\")\nassert isinstance(item, Coupler)\ncontacts = item.get_contact_points()",
+    "note": "通过具体子类读取该分类约定的接点。"
+  },
+  "edaq.core.component_types.Launcher": {
+    "code": "from edaq.elements.launchers.launch_pad import LaunchPad\nitem = design.add_component(LaunchPad, \"concrete_Launcher\")\nassert isinstance(item, Launcher)",
+    "note": "组件分类基类；实例化其具体子类，并实现/继承对应的端口协议。"
+  },
+  "edaq.core.component_types.Launcher.get_contact_points": {
+    "code": "from edaq.elements.launchers.launch_pad import LaunchPad\nitem = design.add_component(LaunchPad, \"concrete_Launcher\")\nassert isinstance(item, Launcher)\ncontacts = item.get_contact_points()",
+    "note": "通过具体子类读取该分类约定的接点。"
+  },
+  "edaq.core.component_types.Qubit": {
+    "code": "from edaq.elements.qubits.transmon import Transmon\nitem = design.add_component(Transmon, \"concrete_Qubit\")\nassert isinstance(item, Qubit)",
+    "note": "组件分类基类；实例化其具体子类，并实现/继承对应的端口协议。"
+  },
+  "edaq.core.component_types.Qubit.get_contact_points": {
+    "code": "from edaq.elements.qubits.transmon import Transmon\nitem = design.add_component(Transmon, \"concrete_Qubit\")\nassert isinstance(item, Qubit)\ncontacts = item.get_contact_points()",
+    "note": "通过具体子类读取该分类约定的接点。"
+  },
+  "edaq.core.component_types.Resonator": {
+    "code": "from edaq.elements.resonators.readout_resonator import ReadoutResonator\nitem = design.add_component(ReadoutResonator, \"concrete_Resonator\")\nassert isinstance(item, Resonator)",
+    "note": "组件分类基类；实例化其具体子类，并实现/继承对应的端口协议。"
+  },
+  "edaq.core.component_types.Resonator.get_contact_points": {
+    "code": "from edaq.elements.resonators.readout_resonator import ReadoutResonator\nitem = design.add_component(ReadoutResonator, \"concrete_Resonator\")\nassert isinstance(item, Resonator)\ncontacts = item.get_contact_points()",
+    "note": "通过具体子类读取该分类约定的接点。"
+  },
+  "edaq.core.component_types.TransmissionLine": {
+    "code": "from edaq.elements.transmission_lines.cpw import CPW\nitem = design.add_component(CPW, \"concrete_TransmissionLine\")\nassert isinstance(item, TransmissionLine)",
+    "note": "组件分类基类；实例化其具体子类，并实现/继承对应的端口协议。"
+  },
+  "edaq.core.component_types.TransmissionLine.get_contact_points": {
+    "code": "from edaq.elements.transmission_lines.cpw import CPW\nitem = design.add_component(CPW, \"concrete_TransmissionLine\")\nassert isinstance(item, TransmissionLine)\ncontacts = item.get_contact_points()",
+    "note": "通过具体子类读取该分类约定的接点。"
+  },
+  "edaq.core.connectivity.CapacitiveLink": {
+    "code": "record = CapacitiveLink(\"cap_record\", Endpoint(\"A\", \"cap\"), Endpoint(\"B\", \"cap\"), 12e-6)",
+    "note": "关系数据结构；独立构造记录不会登记到 Design，登记使用 add_*。"
+  },
+  "edaq.core.connectivity.Connectivity": {
+    "code": "connectivity = design.connectivity\nassert isinstance(connectivity, Connectivity)",
+    "note": "关系数据结构；独立构造记录不会登记到 Design，登记使用 add_*。"
+  },
+  "edaq.core.connectivity.Connectivity.add_capacitive_link": {
+    "code": "sandbox = Design(\"capacitive_reference\")\nfor name, x, direction in ((\"L\", 0, 0), (\"R\", 12e-6, 180)):\n    item = sandbox.add_component(Rectangle, name)\n    item.add_terminal(\"cap\", (x, 0), direction, role=\"coupling\", interface=\"capacitive\")\nlink = sandbox.connectivity.add_capacitive_link(\"coupling\", (\"L\", \"cap\"), (\"R\", \"cap\"), gap=12e-6)",
+    "note": "独立 sandbox 避免重复占用主示例的端子；gap 单位 m。记录关系不等于求解出电容。"
+  },
+  "edaq.core.connectivity.Connectivity.add_field_link": {
+    "code": "existing = next(iter(routed.connectivity.field_links.values()))\nleft = (existing.left.component, existing.left.terminal)\nright = (existing.right.component, existing.right.terminal)\nreference_connectivity = Connectivity(routed)\nlink = reference_connectivity.add_field_link(\"projection\", left, right, kind=existing.kind)",
+    "note": "用当前布局真实端点演示独立关系容器；不会重复登记到 routed.connectivity。生产中应向设计持有的容器登记空闲端点。"
+  },
+  "edaq.core.connectivity.Connectivity.add_net": {
+    "code": "sandbox = Design(\"net_reference\")\nfor name, x in ((\"L\", 0), (\"R\", 12e-6)):\n    item = sandbox.add_component(Rectangle, name)\n    item.add_terminal(\"wire\", (x, 0), 0, role=\"drive\", unused=\"external\")\nnet = sandbox.connectivity.add_net(\"drive\", \"drive\", [(\"L\", \"wire\"), (\"R\", \"wire\")], chip=\"main\")",
+    "note": "独立 sandbox 演示关系登记；不把它当作已生成导线或已通过几何导通检查。"
+  },
+  "edaq.core.connectivity.Connectivity.validate": {
+    "code": "errors = design.connectivity.validate()",
+    "note": "独立示例，不连续重复登记同一端子；validate 只核查关系，不执行 EM。validate"
+  },
+  "edaq.core.connectivity.Endpoint": {
+    "code": "bindings = [PortBinding(Endpoint(n, 'cap'), 'coupling', 'capacitive') for n in ('A', 'B')]",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.core.connectivity.FieldLink": {
+    "code": "record = FieldLink(\"projection_record\", Endpoint(\"A\", \"cap\"), Endpoint(\"B\", \"cap\"), \"capacitive_projection\")",
+    "note": "关系数据结构；独立构造记录不会登记到 Design，登记使用 add_*。"
+  },
+  "edaq.core.connectivity.Net": {
+    "code": "record = Net(\"drive_record\", \"drive\", (Endpoint(\"A\", \"wire\"), Endpoint(\"B\", \"wire\")), \"main\")",
+    "note": "关系数据结构；独立构造记录不会登记到 Design，登记使用 add_*。"
+  },
+  "edaq.core.design.Design": {
+    "code": "design = Design('core_tutorial')",
+    "note": "沿用本 Notebook 主示例的前置变量；Top-level container for quantum chip design."
+  },
+  "edaq.core.design.Design.add_capacitive_link": {
+    "code": "sandbox = Design(\"capacitive_reference\")\nfor name, x, direction in ((\"L\", 0, 0), (\"R\", 12e-6, 180)):\n    item = sandbox.add_component(Rectangle, name)\n    item.add_terminal(\"cap\", (x, 0), direction, role=\"coupling\", interface=\"capacitive\")\nlink = sandbox.add_capacitive_link(\"coupling\", (\"L\", \"cap\"), (\"R\", \"cap\"), gap=12e-6)",
+    "note": "独立 sandbox 避免重复占用主示例的端子；gap 单位 m。记录关系不等于求解出电容。"
+  },
+  "edaq.core.design.Design.add_chip": {
+    "code": "design.add_chip('carrier', (0.01, 0.01))",
+    "note": "沿用本 Notebook 主示例的前置变量；Register a physical die for multi-chip designs."
+  },
+  "edaq.core.design.Design.add_component": {
+    "code": "shape = design.add_component(Rectangle, 'shape', width='100um', height='50um')",
+    "note": "组件类须继承 Component，名称须非空。overwrite=True 替换失败保留原组件；新建失败清理部分几何和连接。 已使用端口必须保持原有几何位置和接口；拒绝不兼容的编辑并回滚。"
+  },
+  "edaq.core.design.Design.add_net": {
+    "code": "sandbox = Design(\"net_reference\")\nfor name, x in ((\"L\", 0), (\"R\", 12e-6)):\n    item = sandbox.add_component(Rectangle, name)\n    item.add_terminal(\"wire\", (x, 0), 0, role=\"drive\", unused=\"external\")\nnet = sandbox.add_net(\"drive\", \"drive\", [(\"L\", \"wire\"), (\"R\", \"wire\")], chip=\"main\")",
+    "note": "独立 sandbox 演示关系登记；不把它当作已生成导线或已通过几何导通检查。"
+  },
+  "edaq.core.design.Design.component_names": {
+    "code": "names = design.component_names",
+    "note": "使用本节已创建的对象；component_names"
+  },
+  "edaq.core.design.Design.components": {
+    "code": "components_by_name = design.components",
+    "note": "返回 name → Component 映射；组件 id 是对象的独立属性。"
+  },
+  "edaq.core.design.Design.delete_component": {
+    "code": "temporary = design.add_component(Rectangle, \"reference_temporary\")\ndesign.delete_component(temporary.name)",
+    "note": "删除组件、几何及引用该组件的整个 net、容性连接和场连接；不保留悬空引用。"
+  },
+  "edaq.core.design.Design.get_component": {
+    "code": "assert design.get_component('shape') is shape",
+    "note": "沿用本 Notebook 主示例的前置变量；Get component by name."
+  },
+  "edaq.core.design.Design.get_variable": {
+    "code": "assert design.get_variable('frequency') == '5GHz'",
+    "note": "沿用本 Notebook 主示例的前置变量；Get design variable value."
+  },
+  "edaq.core.design.Design.load": {
+    "code": "loaded = Design.load(str(out / 'local_design.pkl'))",
+    "note": "沿用本 Notebook 主示例的前置变量；Load design from file. 项目配方 JSON 可以在对应 PDK 环境中重建。"
+  },
+  "edaq.core.design.Design.rebuild": {
+    "code": "design.rebuild('shape')",
+    "note": "按当前选项重建并刷新端口；失败时恢复设计登记、几何、连接与受管理组件状态。 已使用端口必须保持原有几何位置和接口；拒绝不兼容的编辑并回滚。"
+  },
+  "edaq.core.design.Design.rebuild_all": {
+    "code": "design.rebuild_all()",
+    "note": "沿用本 Notebook 主示例的前置变量；Rebuild all components."
+  },
+  "edaq.core.design.Design.render": {
+    "code": "design.render(\"gds\", str(out / \"core_export.gds\"), chip=\"main\")",
+    "note": "使用本节已创建的对象；render"
+  },
+  "edaq.core.design.Design.save": {
+    "code": "design.save(str(out / 'summary.json'))",
+    "note": "沿用本 Notebook 主示例的前置变量；Save design to file (pickle or JSON). 项目生成的 Design 可保存配方 JSON。"
+  },
+  "edaq.core.design.Design.set_variable": {
+    "code": "design.set_variable('frequency', '5GHz')",
+    "note": "沿用本 Notebook 主示例的前置变量；Set design-level variable."
+  },
+  "edaq.core.geometry.GeometryTables": {
+    "code": "table = GeometryTables()",
+    "note": "沿用本 Notebook 主示例的前置变量；Manages geometry for all components in a design."
+  },
+  "edaq.core.geometry.GeometryTables.add": {
+    "code": "table.add(shape.id, shape.name, create_circle((0, 0), 1e-05), 'base_metal')",
+    "note": "沿用本 Notebook 主示例的前置变量；Add geometry to tables."
+  },
+  "edaq.core.geometry.GeometryTables.clear": {
+    "code": "table.clear()",
+    "note": "沿用本 Notebook 主示例的前置变量；Clear all geometry."
+  },
+  "edaq.core.geometry.GeometryTables.get_component_bbox": {
+    "code": "table = GeometryTables()\ntable.add(shape.id, shape.name, create_circle((0, 0), 10e-6), \"base_metal\")\nbounds_m = table.get_component_bbox(shape.id)",
+    "note": "主示例会清空 table；此处重新放入几何，返回米制边界框。"
+  },
+  "edaq.core.geometry.GeometryTables.get_component_geometry": {
+    "code": "table = GeometryTables()\ntable.add(shape.id, shape.name, create_circle((0, 0), 10e-6), \"base_metal\")\nrows = table.get_component_geometry(shape.id)",
+    "note": "读取指定组件的几何行；每行保留图层、chip、subtract 和 helper。"
+  },
+  "edaq.core.geometry.GeometryTables.get_layer_geometry": {
+    "code": "table = GeometryTables()\ntable.add(shape.id, shape.name, create_circle((0, 0), 10e-6), \"base_metal\")\nrows = table.get_layer_geometry(\"base_metal\")",
+    "note": "按语义图层筛选几何行；不隐式执行正负布尔掩膜合成。"
+  },
+  "edaq.core.geometry.GeometryTables.remove_component": {
+    "code": "table.remove_component(shape.id)",
+    "note": "沿用本 Notebook 主示例的前置变量；Remove all geometry for a component."
+  },
+  "edaq.core.parameters.Param": {
+    "code": "print(parse_options(Rectangle, {'width': '200um'}), Param('Length', 'width', default='1um').parse('2um'))",
+    "note": "沿用本 Notebook 主示例的前置变量；Parameter descriptor with type validation and unit conversion."
+  },
+  "edaq.core.parameters.Param.parse": {
+    "code": "assert Param(\"Boolean\", \"enabled\").parse(\"false\") is False\nassert Param(\"Length\", \"width\", default=\"1um\").parse(None) == 1e-6",
+    "note": "单位转换到 SI；缺省值也解析。布尔字符串显式解析，无效值报错；List/Dict 深拷贝避免共享。"
+  },
+  "edaq.core.parameters.ParamType": {
+    "code": "length_kind = ParamType.Length\nall_kinds = list(ParamType)",
+    "note": "枚举 Length/Angle/Frequency/Time 等参数种类。"
+  },
+  "edaq.core.parameters.format_value": {
+    "code": "print(ParamType.Length, parse_value('10um'), format_value(1e-05, 'um'))",
+    "note": "沿用本 Notebook 主示例的前置变量；Format a value expressed in SI base units into a display string."
+  },
+  "edaq.core.parameters.parse_options": {
+    "code": "print(parse_options(Rectangle, {'width': '200um'}), Param('Length', 'width', default='1um').parse('2um'))\nexpected_error(ValueError, lambda: parse_options(Rectangle, {\"widht\": \"200um\"}))",
+    "note": "按继承链参数声明解析；未知参数抛出包含组件名和可用参数的 ValueError，不静默忽略。"
+  },
+  "edaq.core.parameters.parse_value": {
+    "code": "print(ParamType.Length, parse_value('10um'), format_value(1e-05, 'um'))",
+    "note": "沿用本 Notebook 主示例的前置变量；Parse value with unit to float in specified unit."
+  },
+  "edaq.core.polygon_export.fracture_positive": {
+    "code": "from edaq.pdk.qfoundry import box\nregion = box(-10, -10, 10, 10)\npieces = fracture_positive(region)\nassert (pieces.merged() ^ region).is_empty()",
+    "note": "将含孔区域分割为正多边形；KLayout Region 使用 1 nm 网格。"
+  },
+  "edaq.core.ports.PortManager": {
+    "code": "manager = PortManager(shape)",
+    "note": "沿用本 Notebook 主示例的前置变量；Manages connection ports for a component."
+  },
+  "edaq.core.ports.PortManager.add": {
+    "code": "manager.add('p', (0, 0), 0)",
+    "note": "沿用本 Notebook 主示例的前置变量；Add a connection port."
+  },
+  "edaq.core.ports.PortManager.clear": {
+    "code": "manager.clear()",
+    "note": "沿用本 Notebook 主示例的前置变量；Remove all ports."
+  },
+  "edaq.core.ports.PortManager.get": {
+    "code": "manager.add(\"reference_port\", (0, 0), 0)\nport = manager.get(\"reference_port\")",
+    "note": "按名称读取端口元数据；主示例会 clear，因此此处先建立端口。"
+  },
+  "edaq.core.ports.PortManager.list": {
+    "code": "names = manager.list()",
+    "note": "列出本 PortManager 已登记的端口名称。"
+  },
+  "edaq.core.ports.PortManager.remove": {
+    "code": "manager.add(\"reference_port\", (0, 0), 0)\nmanager.remove(\"reference_port\")",
+    "note": "移除指定兼容端口；无该端口时不抛异常。"
+  },
+  "edaq.core.ports.Terminal": {
+    "code": "terminal = Terminal(\"A\", \"extra\", (0, 0), 0, role=\"drive\", interface=\"electrical\", unused=\"external\")",
+    "note": "不可变语义端子记录；坐标 m、方向 deg，登记用 Component.add_terminal。"
+  },
+  "edaq.core.ports.Terminal.supports": {
+    "code": "supported = a.get_terminal(\"cap\").supports(\"coupling\", \"capacitive\")",
+    "note": "同时检查角色/能力和接口机制。"
+  },
+  "edaq.core.routing.RoutedComponent": {
+    "code": "route = next(c for c in routed.components.values() if isinstance(c, RoutedComponent))",
+    "note": "结构化 Protocol，用于识别路由适配器；不直接实例化。"
+  },
+  "edaq.core.routing.RoutedComponent.add_terminal": {
+    "code": "route = next(c for c in routed.components.values() if isinstance(c, RoutedComponent))\n# 扩展 route factory 中登记新的外部端口，不覆盖已有端子。\nroute.add_terminal(\"extra_external\", route.centerline_points[-1], 0, role=\"drive\", unused=\"external\")",
+    "note": "先从已装配布局取得真实路由实例；沿用上一条识别出的实际路由对象。add_terminal"
+  },
+  "edaq.core.routing.RoutedComponent.get_length": {
+    "code": "route = next(c for c in routed.components.values() if isinstance(c, RoutedComponent))\nlength_m = route.get_length()",
+    "note": "先从已装配布局取得真实路由实例；沿用上一条识别出的实际路由对象。get_length"
+  },
+  "edaq.core.routing.RoutedComponent.update_options": {
+    "code": "route.update_options(points=[(0.0, 0.0), (1e-3, 0.0)], package_ports=[])",
+    "note": "路由适配器的结构契约；更新点列和封装端口后由验证器重新检查长度、间距、端口和封装边界。"
+  },
+  "edaq.desktop.main": {
+    "code": "from edaq.desktop import main\n# 在桌面环境的独立 Python 进程中运行\nmain([\"grid.json\", \"--profile\", \"reference\"])\n# 故障排除时使用默认界面和布局启动\nmain([\"--safe-mode\"])",
+    "note": "安装 desktop 可选依赖后，在独立进程打开 v2 工程。设置与外观（Preferences）可切换中英界面、深浅主题及快捷键。窗口和侧栏布局按工作区保存，屏幕变化后工作台会将窗口移回可见区域。--safe-mode 使用默认偏好而不覆盖已保存设置。未处理的 Python 错误保留在外置状态目录的 desktop/logs。参考工艺可回读双片掩膜，原生 QFoundry 可调用原厂 DRC。选中器件按 F9 查看局部电磁提取，量子比特还可计算电路并检查候选。传入空列表可启动新工程，不要在正在运行的 Qt 事件循环内再次调用。"
+  },
+  "edaq.devices.defaults.default_library": {
+    "code": "print('标准型号:', list(default_library().devices))",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.devices.design.DeviceCandidate": {
+    "code": "candidate = DeviceCandidate(dict(best.parameters), best.result, best.error)",
+    "note": "优化返回的数据结构：候选参数、计算结果、目标误差；不会自动修改布局。"
+  },
+  "edaq.devices.design.DeviceDesignService": {
+    "code": "service = DeviceDesignService(provider, calculations)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.devices.design.DeviceDesignService.evaluate": {
+    "code": "evaluation = service.evaluate('test.island', parameters={'width_m': 0.0001}, inputs=inputs)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.devices.design.DeviceDesignService.optimize": {
+    "code": "best = service.optimize('test.island', candidates=[{'width_m': w} for w in (8e-05, 0.0001, 0.00012)], metric='capacitance', target=Quantity(90, 'fF'), inputs=inputs)",
+    "note": "沿用本 Notebook 主示例的前置变量；Select from explicit candidate parameter sets using a unit-aware target."
+  },
+  "edaq.devices.kqcircuits_component.KQComponent": {
+    "code": "component = design.get_component('Q00')\nassert isinstance(component, KQComponent)",
+    "note": "原生 PCell 的不可变 v4 快照包装；通过 import_kqc_component 或 KQLayout.to_design 创建。"
+  },
+  "edaq.devices.kqcircuits_component.KQComponent.get_contact_points": {
+    "code": "contact_points = design.get_component('Q00').get_contact_points()",
+    "note": "读取导入快照的 SI 端口位置；field/reference-only 标记不会伪装为电气端点。"
+  },
+  "edaq.devices.kqcircuits_component.KQComponent.make": {
+    "code": "assert callable(design.get_component('Q00').make)",
+    "note": "由 Design.add_component 生命周期调用；不要对已导入组件手动重复构建。"
+  },
+  "edaq.devices.kqcircuits_component.KQComponent.update_options": {
+    "code": "expected_error(ValueError, lambda: design.get_component('Q00').update_options(orientation=90))",
+    "note": "已导入的原生快照不可原位改参；在 KQLayout 中替换后重新生成 design。"
+  },
+  "edaq.devices.kqcircuits_component.import_kqc_component": {
+    "code": "single_design = Design('single_kqc', pdk=provider)\nimported = import_kqc_component(single_design, catalog.create('kqc.elements.Launcher'), name='launcher')",
+    "note": "将单个原生 PCell 导入 v4 Design；多 face 器件需要 per-face adapter。"
+  },
+  "edaq.devices.kqcircuits_component.kqc_component_library": {
+    "code": "library = kqc_component_library(provider)\nassert 'kqc.qubits.Swissmon' in library.devices",
+    "note": "为来源目录注册 v4 组件模型；抽象基类和 reference-only 器件仍需按能力类型筛选。"
+  },
+  "edaq.devices.library.ComponentLibrary": {
+    "code": "library = ComponentLibrary()",
+    "note": "沿用本 Notebook 主示例的前置变量；Names are configuration identifiers; classes remain ordinary Component subclasses."
+  },
+  "edaq.devices.library.ComponentLibrary.register_coupler": {
+    "code": "reference_library = ComponentLibrary()\nreference_library.register_coupler(\"bridge\", bridge_factory(FloatingBridge, \"floating_bridge\"))",
+    "note": "登记兼容耦合工厂；工厂消费解析后的端子和米制间隙。"
+  },
+  "edaq.devices.library.ComponentLibrary.register_device": {
+    "code": "reference_library = ComponentLibrary()\nreference_library.register_device(\"island\", model)",
+    "note": "向新库登记型号，避免重复注册主示例中已有的名称。"
+  },
+  "edaq.devices.library.ComponentLibrary.register_route": {
+    "code": "reference_library = ComponentLibrary()\nreference_library.register_route(\"cpw\", cpw_route_factory)",
+    "note": "登记 factory(design, name, **route_options) → RoutedComponent。"
+  },
+  "edaq.devices.library.ComponentModel": {
+    "code": "model = ComponentModel(ContractIsland, 'test.island', {'island_width': '500um'})",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.devices.library.ComponentModel.create": {
+    "code": "reference_component = model.create(design, \"reference_island\")",
+    "note": "工厂检查 PDK 能力和参数后创建器件；名称需在 Design 中唯一。"
+  },
+  "edaq.devices.metal_component.MetalComponent": {
+    "code": "wrapped = import_metal_component(metal_design, native, name=\"another_metal\")",
+    "note": "通过模型工厂/适配器创建；沿用本节 provider 与原生对象。"
+  },
+  "edaq.devices.metal_component.MetalComponent.get_contact_points": {
+    "code": "contacts = wrapped.get_contact_points()",
+    "note": "读取适配到 EDA-Q 的接点，单位 m。"
+  },
+  "edaq.devices.metal_component.MetalComponent.make": {
+    "code": "metal_design.rebuild(wrapped.name)",
+    "note": "生命周期钩子：由 Design.rebuild 清理并重建。"
+  },
+  "edaq.devices.metal_component.MetalComponent.update_options": {
+    "code": "editable.update_options(pos_x=\"1mm\")\n# 导入快照拒绝更新；在 MetalSession 中重建后重新 import。\nexpected_error(ValueError, lambda: wrapped.update_options(pos_x=\"1mm\"))",
+    "note": "库创建的 MetalComponent 可更新并原生重建；导入快照保持不可变。"
+  },
+  "edaq.devices.metal_component.import_metal_component": {
+    "code": "reference_wrapper = import_metal_component(metal_design, native, name=\"reference_snapshot\")",
+    "note": "将原生组件导入为不可变几何快照；重新导入需使用新名称或先移除旧组件。"
+  },
+  "edaq.devices.metal_component.metal_component_library": {
+    "code": "metal_library = metal_component_library(metal)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.devices.metal_profiles.pocket_targets": {
+    "code": "print('真实场接口:', pocket_targets(native))",
+    "note": "沿用本 Notebook 主示例的前置变量；Return field access points from this profile's actual local dimensions."
+  },
+  "edaq.devices.metal_profiles.squid_pocket": {
+    "code": "reference_pocket = metal_session.create('metal.qubits.TransmonPocketTeeth', name='ReferenceSquidPocket')\nsquid_pocket(metal_session, reference_pocket)",
+    "note": "Pocket6 和 PocketTeeth 可将单结模型替换为带双间隙的 SQUID 几何。Ic 和工艺证据需要独立标定。"
+  },
+  "edaq.devices.pdk_component.PDKComponent": {
+    "code": "native_component = native_library.devices[\"qfoundry.qubits.TransmonStar\"].create(native_design, \"another_native\")",
+    "note": "通过模型工厂/适配器创建；沿用本节 provider 与原生对象。"
+  },
+  "edaq.devices.pdk_component.PDKComponent.get_contact_points": {
+    "code": "contacts = native_component.get_contact_points()",
+    "note": "读取适配到 EDA-Q 的接点，单位 m。"
+  },
+  "edaq.devices.pdk_component.PDKComponent.make": {
+    "code": "native_design.rebuild(native_component.name)",
+    "note": "生命周期钩子：由 Design.rebuild 清理并重建。"
+  },
+  "edaq.devices.pdk_component.native_component_library": {
+    "code": "native_library = native_component_library(qfoundry)",
+    "note": "沿用本 Notebook 主示例的前置变量；All shipped native elements; physical routing compatibility requires bindings."
+  },
+  "edaq.devices.qpdk_component.QPDKComponent": {
+    "code": "from edaq.devices.qpdk_component import QPDKComponent\nqpdk_design.add_component(QPDKComponent, 'second_line', element='straight')",
+    "note": "使用带 QPDK Provider 的 Design 创建设备。"
+  },
+  "edaq.devices.qpdk_component.QPDKComponent.get_contact_points": {
+    "code": "qpdk_line.get_contact_points()",
+    "note": "返回放置后的米制端口坐标。"
+  },
+  "edaq.devices.qpdk_component.QPDKComponent.make": {
+    "code": "qpdk_line.update_options(native_options={'length': 300})",
+    "note": "由组件生命周期重新执行 make。"
+  },
+  "edaq.devices.qpdk_component.qpdk_component_library": {
+    "code": "qpdk_library = qpdk_component_library(qpdk_provider)",
+    "note": "注册原生 QPDK 工厂。"
+  },
+  "edaq.electromagnetics.ansys.AnsysBackend": {
+    "code": "ansys = AnsysBackend(out / 'ansys')",
+    "note": "配置 AEDT 作业目录。"
+  },
+  "edaq.electromagnetics.ansys.AnsysBackend.evaluate": {
+    "code": "result = ansys.evaluate(make_em_request(coupon, driven, backend='ansys'))",
+    "note": "需要已安装的 HFSS 和求解许可证。"
+  },
+  "edaq.electromagnetics.comsol.COMSOLBackend": {
+    "code": "comsol = COMSOLBackend(out / 'comsol', cores=1)",
+    "note": "配置 MPh 和 COMSOL 作业目录。"
+  },
+  "edaq.electromagnetics.comsol.COMSOLBackend.evaluate": {
+    "code": "result = comsol.evaluate(make_em_request(coupon, capacitance, backend='comsol'))",
+    "note": "运行静电研究并保留 MPH 工程。"
+  },
+  "edaq.electromagnetics.palace.PalaceBackend": {
+    "code": "palace = PalaceBackend(out / 'palace', command=('palace',))",
+    "note": "指定 Palace 可执行文件和参数。"
+  },
+  "edaq.electromagnetics.palace.PalaceBackend.evaluate": {
+    "code": "result = palace.evaluate(palace_request)",
+    "note": "启动 Palace 并解析原生结果。"
+  },
+  "edaq.electromagnetics.palace.PalaceBackend.prepare": {
+    "code": "job = palace.prepare(palace_request)",
+    "note": "生成带物理组的 Gmsh 网格和 Palace JSON。"
+  },
+  "edaq.electromagnetics.qemnet.QEMNetPredictor": {
+    "code": "from edaq.electromagnetics import QEMNetPredictor\nqemnet = QEMNetPredictor()",
+    "note": "安装 learned-design 扩展后，初始化一次并复用已校验的五个模型。"
+  },
+  "edaq.electromagnetics.qemnet.QEMNetPredictor.predict": {
+    "code": "response = qemnet.predict(qemnet_parameters)",
+    "note": "几何用 mm、电感用 nH，也可传 Quantity。频率显式传 Hz，默认 4–10 GHz 共 801 点。"
+  },
+  "edaq.electromagnetics.qemnet.QEMNetResult": {
+    "code": "print(response.ports, response.scattering.shape, response.extrapolated_features)",
+    "note": "复数矩阵索引顺序为频率、接收端口、激励端口。逐维越界提示使用训练样本的极值。"
+  },
+  "edaq.electromagnetics.qualification.build_em_request": {
+    "code": "request = build_em_request(plates, study=plate_study, evidence=process, mesh_policy=policy, backend=\"comsol\")",
+    "note": "将物理堆叠、激励、网格和布局版本写入原生求解请求。"
+  },
+  "edaq.electromagnetics.qualification.qualify_em": {
+    "code": "result = qualify_em(plates, study=plate_study, evidence=process, mesh_policy=policy, service=em_service, backend=\"comsol\")",
+    "note": "逐档缩小网格并对指定物理量检查相对变化。"
+  },
+  "edaq.electromagnetics.quantization.quantize_josephson": {
+    "code": "quantized = quantize_josephson(results['eigenmode'], ('junction',))",
+    "note": "用原生本征频率与结能量参与比计算一阶 Josephson 修正。"
+  },
+  "edaq.electromagnetics.simulate_electromagnetics": {
+    "code": "result = simulate_electromagnetics(coupon, study=driven, backend='comsol', service=em_service)",
+    "note": "通过统一入口求解已布局的设计。已配置并授权的 COMSOL 为此示例的运行依赖。"
+  },
+  "edaq.electromagnetics.stack.EMDielectric": {
+    "code": "spacer = EMDielectric(\"spacer\", (-400e-6,-400e-6,0,400e-6,400e-6,20e-6), 4.0)",
+    "note": "指定介质在组装坐标中的三维边界及相对介电常数。"
+  },
+  "edaq.electromagnetics.stack.EMLink": {
+    "code": "bridge = EMLink(\"bridge\",\"airbridge\",((0,0,0),(0,0,8e-6),(60e-6,0,8e-6),(60e-6,0,0)),5e-6,1e-6)",
+    "note": "两个支柱通过水平桥面连接，端点须落在物理导体上。"
+  },
+  "edaq.electromagnetics.stack.EMMetalLayer": {
+    "code": "upper = EMMetalLayer(\"lid\", (\"base_metal\",), 20e-6)",
+    "note": "绑定器件的芯片、掩膜和物理膜层。"
+  },
+  "edaq.electromagnetics.stack.EMStack": {
+    "code": "assembly = EMStack((spacer,), (EMMetalLayer(\"main\", (\"base_metal\",), 0), upper))",
+    "note": "同一物理堆叠可传给三个求解器。"
+  },
+  "edaq.electromagnetics.stack.EMStack.from_process": {
+    "code": "stack = EMStack.from_process(plates, process)",
+    "note": "读取具备来源的材料、掩膜、高度和封装连接。"
+  },
+  "edaq.electromagnetics.study.EMFluxSurface": {
+    "code": "flux = EMFluxSurface('loop interior', (-70e-6, 20e-6, 70e-6, 80e-6))",
+    "note": "对途经回路内部的平面沿 +Z 积分磁通。"
+  },
+  "edaq.electromagnetics.study.EMMeshBox": {
+    "code": "region = EMMeshBox((-120e-6, -70e-6, -40e-6), (120e-6, 70e-6, 40e-6))",
+    "note": "在 Palace 中细化局部区域。"
+  },
+  "edaq.electromagnetics.study.EMPort": {
+    "code": "port = EMPort('left', (-100e-6, -50e-6), (100e-6, -50e-6), 20e-6)",
+    "note": "端口两端分别接触信号导体和参考导体。"
+  },
+  "edaq.electromagnetics.study.EMPort.from_cpw": {
+    "code": "port = EMPort.from_cpw('feed', cpw_terminal, length_m=30e-6)",
+    "note": "从端子宽度、间隙和方向构建双缝激励，可用 plane 指定平移及高度。"
+  },
+  "edaq.electromagnetics.study.EMPort.from_terminals": {
+    "code": "port = EMPort.from_terminals('readout', signal_terminal, ground_terminal, width_m=20e-6)",
+    "note": "从同一芯片上的两个已布局电学端子定义集总端口。"
+  },
+  "edaq.electromagnetics.study.EMRLPath": {
+    "code": "path = EMRLPath('left pad', (-200e-6, 0), (-100e-6, 0))",
+    "note": "在导体侧壁选取 Q3D 源和汇。"
+  },
+  "edaq.electromagnetics.study.EMService": {
+    "code": "em_service = EMService([comsol, ansys, palace])",
+    "note": "注册可选的原生求解器。"
+  },
+  "edaq.electromagnetics.study.EMService.capabilities": {
+    "code": "print(em_service.capabilities())",
+    "note": "查看后端声明的研究类型。"
+  },
+  "edaq.electromagnetics.study.EMService.evaluate": {
+    "code": "result = em_service.evaluate(make_em_request(coupon, driven, backend='comsol'))",
+    "note": "选择求解器并验证结果来源和版本。"
+  },
+  "edaq.electromagnetics.study.EMService.register": {
+    "code": "service = EMService()\nservice.register(comsol)",
+    "note": "注册 COMSOL 求解适配器。"
+  },
+  "edaq.electromagnetics.study.EMStudy": {
+    "code": "study = EMStudy('driven', ground_plane=False, ports=ports, frequencies_hz=(4e9, 6e9))",
+    "note": "定义一个双端口离散频率研究。"
+  },
+  "edaq.electromagnetics.study.EMWavePort": {
+    "code": "port = EMWavePort('feed', 'left', (-500e-6, 0), (-500e-6, 80e-6))",
+    "note": "在芯片侧壁的完整外部截面求端口模式，沿信号到地的电压路径报告参考阻抗。"
+  },
+  "edaq.electromagnetics.study.make_em_request": {
+    "code": "request = make_em_request(coupon, driven, backend='palace')",
+    "note": "把版图快照、研究与后端绑定到一次请求。"
+  },
+  "edaq.electromagnetics.sweep_electromagnetics": {
+    "code": "results = sweep_electromagnetics({'pads': (coupon, capacitance)}, backend='comsol', service=em_service)",
+    "note": "逐次求解命名的已布线设计和研究设置。每个结果保留独立研究版本。"
+  },
+  "edaq.elements.airbridges.airbridge.AirBridge": {
+    "code": "from edaq.elements.airbridges.airbridge import AirBridge\nitem = design.add_component(AirBridge, \"extra_AirBridge\")",
+    "note": "通过 Design 创建并登记组件；参数字段见下方声明。几何示例不代表 PDK 工艺认证。"
+  },
+  "edaq.elements.airbridges.airbridge.AirBridge.get_contact_points": {
+    "code": "contacts = parts[\"AirBridge\"].get_contact_points()",
+    "note": "读取组件接点坐标，单位 m。"
+  },
+  "edaq.elements.airbridges.airbridge.AirBridge.make": {
+    "code": "# make 是生命周期钩子；rebuild 先清理旧几何再调用它。\ndesign.rebuild(\"AirBridge\")",
+    "note": "由 Design.rebuild 安全触发 make；不要直接重复调用堆积几何。"
+  },
+  "edaq.elements.annotations.text.Text": {
+    "code": "from edaq.elements.annotations.text import Text\nitem = design.add_component(Text, \"extra_Text\")",
+    "note": "通过 Design 创建并登记组件；参数字段见下方声明。几何示例不代表 PDK 工艺认证。"
+  },
+  "edaq.elements.annotations.text.Text.get_contact_points": {
+    "code": "contacts = parts[\"Text\"].get_contact_points()",
+    "note": "读取组件接点坐标，单位 m。"
+  },
+  "edaq.elements.annotations.text.Text.make": {
+    "code": "# make 是生命周期钩子；rebuild 先清理旧几何再调用它。\ndesign.rebuild(\"Text\")",
+    "note": "由 Design.rebuild 安全触发 make；不要直接重复调用堆积几何。"
+  },
+  "edaq.elements.couplers.capacitive_coupler.CapacitiveCoupler": {
+    "code": "from edaq.elements.couplers.capacitive_coupler import CapacitiveCoupler\nitem = design.add_component(CapacitiveCoupler, \"extra_CapacitiveCoupler\")",
+    "note": "通过 Design 创建并登记组件；参数字段见下方声明。几何示例不代表 PDK 工艺认证。"
+  },
+  "edaq.elements.couplers.capacitive_coupler.CapacitiveCoupler.estimate_capacitance": {
+    "code": "print('Approximate capacitor:', parts['CapacitiveCoupler'].estimate_capacitance())",
+    "note": "沿用本 Notebook 主示例的前置变量；Estimate coupling capacitance (rough approximation)."
+  },
+  "edaq.elements.couplers.capacitive_coupler.CapacitiveCoupler.get_contact_points": {
+    "code": "contacts = parts[\"CapacitiveCoupler\"].get_contact_points()",
+    "note": "读取组件接点坐标，单位 m。"
+  },
+  "edaq.elements.couplers.capacitive_coupler.CapacitiveCoupler.make": {
+    "code": "# make 是生命周期钩子；rebuild 先清理旧几何再调用它。\ndesign.rebuild(\"CapacitiveCoupler\")",
+    "note": "由 Design.rebuild 安全触发 make；不要直接重复调用堆积几何。"
+  },
+  "edaq.elements.couplers.qf36_coupler.QF36Coupler": {
+    "code": "from edaq.elements.couplers.qf36_coupler import QF36Coupler\nitem = native_design.add_component(QF36Coupler, \"extra_QF36Coupler\")",
+    "note": "通过 Design 创建并登记组件；参数字段见下方声明。需要 QFoundry 原生源库。"
+  },
+  "edaq.elements.couplers.qf36_coupler.QF36Coupler.make": {
+    "code": "# make 是生命周期钩子；rebuild 先清理旧几何再调用它。\nnative_design.rebuild(\"QF36Coupler\")",
+    "note": "由 Design.rebuild 安全触发 make；不要直接重复调用堆积几何。"
+  },
+  "edaq.elements.couplers.resolved.FloatingBridge": {
+    "code": "from edaq.elements.couplers.resolved import FloatingBridge\nfrom edaq.layout import build_layout, place_topology\nfrom edaq.topology import generate_topology\ng = generate_topology(\"grid\", rows=1, columns=2)\np = provider\ns = g.select_models(qubit=\"test.island\", coupler=\"floating_bridge\")\nresolved_design = build_layout(s, place_topology(g), pdk=p)\nbridge = next(c for c in resolved_design.components.values() if isinstance(c, FloatingBridge))",
+    "note": "交给连接解析器分配 ends 和位置；SQUID 版本需要 QFoundry。"
+  },
+  "edaq.elements.couplers.resolved.FloatingBridge.get_contact_points": {
+    "code": "contacts = bridge.get_contact_points()",
+    "note": "先运行本参考区 FloatingBridge 的完整构建片段，取得 resolved_design 与 bridge；读取桥两端的已解析端子。"
+  },
+  "edaq.elements.couplers.resolved.FloatingBridge.make": {
+    "code": "resolved_design.rebuild(bridge.name)",
+    "note": "先运行本参考区 FloatingBridge 的完整构建片段，取得 resolved_design 与 bridge；由 Design 重建已解析端点的桥，不手填其绝对位置。"
+  },
+  "edaq.elements.couplers.resolved.ResolvedSQUIDBridge": {
+    "code": "from edaq.elements.couplers.resolved import ResolvedSQUIDBridge\nfrom edaq.layout import build_layout, place_topology\nfrom edaq.topology import generate_topology\ng = generate_topology(\"grid\", rows=1, columns=2)\np = qfoundry\ns = g.select_models(qubit=\"qfoundry.squid\", coupler=\"squid_bridge\")\nresolved_design = build_layout(s, place_topology(g), pdk=p)\nbridge = next(c for c in resolved_design.components.values() if isinstance(c, ResolvedSQUIDBridge))",
+    "note": "交给连接解析器分配 ends 和位置；SQUID 版本需要 QFoundry。"
+  },
+  "edaq.elements.couplers.resolved.ResolvedSQUIDBridge.arm_regions": {
+    "code": "from edaq.pdk.qfoundry import box\n# 先执行 ResolvedSQUIDBridge 的构建片段取得 bridge。\nupper = box(-250, 20, 250, 220)\nlower = box(-250, -220, 250, -20)\nupper, lower = bridge.arm_regions(upper, lower)",
+    "note": "先执行 ResolvedSQUIDBridge 的构建片段。此回调消费局部 μm 岛，返回含 arms 的 1 nm 网格 Region。正常构建由 make_squid 自动调用。"
+  },
+  "edaq.elements.couplers.resolved.ResolvedSQUIDBridge.make": {
+    "code": "resolved_design.rebuild(bridge.name)",
+    "note": "先运行本参考区 ResolvedSQUIDBridge 的完整构建片段，取得 resolved_design 与 bridge；由 Design 重建已解析端点的桥，不手填其绝对位置。"
+  },
+  "edaq.elements.couplers.resolved.bridge_factory": {
+    "code": "library.register_coupler('bridge', bridge_factory(FloatingBridge, 'floating_bridge'))",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.elements.couplers.resolved.shifted": {
+    "code": "point_m = shifted(component.get_terminal(\"east\"), 12e-6)",
+    "note": "沿 ContractIsland 端子外法线偏移，gap 与结果单位 m。"
+  },
+  "edaq.elements.couplers.tunable_coupler.TunableCoupler": {
+    "code": "from edaq.elements.couplers.tunable_coupler import TunableCoupler\nitem = design.add_component(TunableCoupler, \"extra_TunableCoupler\")",
+    "note": "通过 Design 创建并登记组件；参数字段见下方声明。几何示例不代表 PDK 工艺认证。"
+  },
+  "edaq.elements.couplers.tunable_coupler.TunableCoupler.get_contact_points": {
+    "code": "contacts = parts[\"TunableCoupler\"].get_contact_points()",
+    "note": "读取组件接点坐标，单位 m。"
+  },
+  "edaq.elements.couplers.tunable_coupler.TunableCoupler.make": {
+    "code": "# make 是生命周期钩子；rebuild 先清理旧几何再调用它。\ndesign.rebuild(\"TunableCoupler\")",
+    "note": "由 Design.rebuild 安全触发 make；不要直接重复调用堆积几何。"
+  },
+  "edaq.elements.filters.purcell_filter.PurcellFilter": {
+    "code": "from edaq.elements.filters.purcell_filter import PurcellFilter\nitem = design.add_component(PurcellFilter, \"extra_PurcellFilter\")",
+    "note": "通过 Design 创建并登记组件；参数字段见下方声明。几何示例不代表 PDK 工艺认证。"
+  },
+  "edaq.elements.filters.purcell_filter.PurcellFilter.get_contact_points": {
+    "code": "contacts = parts[\"PurcellFilter\"].get_contact_points()",
+    "note": "读取组件接点坐标，单位 m。"
+  },
+  "edaq.elements.filters.purcell_filter.PurcellFilter.make": {
+    "code": "# make 是生命周期钩子；rebuild 先清理旧几何再调用它。\ndesign.rebuild(\"PurcellFilter\")",
+    "note": "由 Design.rebuild 安全触发 make；不要直接重复调用堆积几何。"
+  },
+  "edaq.elements.launchers.launch_pad.LaunchPad": {
+    "code": "from edaq.elements.launchers.launch_pad import LaunchPad\nitem = design.add_component(LaunchPad, \"extra_LaunchPad\")",
+    "note": "通过 Design 创建并登记组件；参数字段见下方声明。几何示例不代表 PDK 工艺认证。"
+  },
+  "edaq.elements.launchers.launch_pad.LaunchPad.get_contact_points": {
+    "code": "contacts = parts[\"LaunchPad\"].get_contact_points()",
+    "note": "读取组件接点坐标，单位 m。"
+  },
+  "edaq.elements.launchers.launch_pad.LaunchPad.make": {
+    "code": "# make 是生命周期钩子；rebuild 先清理旧几何再调用它。\ndesign.rebuild(\"LaunchPad\")",
+    "note": "由 Design.rebuild 安全触发 make；不要直接重复调用堆积几何。"
+  },
+  "edaq.elements.markers.marker.Marker": {
+    "code": "from edaq.elements.markers.marker import Marker\nitem = design.add_component(Marker, \"extra_Marker\")",
+    "note": "通过 Design 创建并登记组件；参数字段见下方声明。几何示例不代表 PDK 工艺认证。"
+  },
+  "edaq.elements.markers.marker.Marker.get_contact_points": {
+    "code": "contacts = parts[\"Marker\"].get_contact_points()",
+    "note": "读取组件接点坐标，单位 m。"
+  },
+  "edaq.elements.markers.marker.Marker.make": {
+    "code": "# make 是生命周期钩子；rebuild 先清理旧几何再调用它。\ndesign.rebuild(\"Marker\")",
+    "note": "由 Design.rebuild 安全触发 make；不要直接重复调用堆积几何。"
+  },
+  "edaq.elements.qf36_geometry.cpw_regions": {
+    "code": "from edaq.elements.qf36_geometry import cpw_regions\nmetal, envelope, points_m = cpw_regions([(0, 0), (200e-6, 0), (200e-6, 300e-6)], 10e-6, 6e-6, 40e-6)",
+    "note": "输入坐标、宽度、间隙和半径单位 m；返回两个 KLayout Region 和米制采样点。"
+  },
+  "edaq.elements.qf36_geometry.launcher": {
+    "code": "from edaq.elements.qf36_geometry import launcher\nmetal, envelope = launcher(0, 0, width=15.5, gap=7)",
+    "note": "旧 QF36 局部几何工具：输入长度为 μm，Region 使用 1 nm 网格。"
+  },
+  "edaq.elements.qf36_geometry.rounded_path": {
+    "code": "from edaq.elements.qf36_geometry import rounded_path\npoints_um = [(0, 0), (200, 0), (200, 300)]\nrounded = rounded_path(points_um, 40)",
+    "note": "旧 QF36 局部几何工具：输入长度为 μm，Region 使用 1 nm 网格。"
+  },
+  "edaq.elements.qf36_geometry.rounded_path_length": {
+    "code": "from edaq.elements.qf36_geometry import rounded_path_length\nlength_um = rounded_path_length([(0, 0), (200, 0), (200, 300)], 40)",
+    "note": "旧 QF36 局部几何工具：输入长度为 μm，Region 使用 1 nm 网格。"
+  },
+  "edaq.elements.qf36_squid.QF36SquidGeometry": {
+    "code": "from edaq.elements.qf36_squid import QF36SquidGeometry\nassert isinstance(parts[\"QF36Qubit\"], QF36SquidGeometry)",
+    "note": "几何 mixin；通过 QF36Qubit/QF36Coupler 使用，不能独立创建器件。"
+  },
+  "edaq.elements.qf36_squid.QF36SquidGeometry.get_contact_points": {
+    "code": "contacts = parts[\"QF36Qubit\"].get_contact_points()",
+    "note": "QFoundry 可用时；make_squid 由重建触发，其余使用具体子类。get_contact_points"
+  },
+  "edaq.elements.qf36_squid.QF36SquidGeometry.make_squid": {
+    "code": "native_design.rebuild(parts[\"QF36Qubit\"].name)",
+    "note": "QFoundry 可用时；make_squid 由重建触发，其余使用具体子类。make_squid"
+  },
+  "edaq.elements.qf36_squid.QF36SquidGeometry.terminal": {
+    "code": "# 扩展器件的 make 中调用；局部偏移是 μm。\nparts[\"QF36Qubit\"].terminal(\"extra_drive\", -150, -140, 270, \"B\", \"drive\", \"capacitive_projection\")",
+    "note": "QFoundry 可用时；make_squid 由重建触发，其余使用具体子类。terminal"
+  },
+  "edaq.elements.qubits.contract_island.ContractIsland": {
+    "code": "component = model.create(design, \"another_island\")",
+    "note": "通过模型工厂/适配器创建；沿用本节 provider 与原生对象。"
+  },
+  "edaq.elements.qubits.contract_island.ContractIsland.get_contact_points": {
+    "code": "contacts = component.get_contact_points()",
+    "note": "读取适配到 EDA-Q 的接点，单位 m。"
+  },
+  "edaq.elements.qubits.contract_island.ContractIsland.make": {
+    "code": "design.rebuild(component.name)",
+    "note": "生命周期钩子：由 Design.rebuild 清理并重建。"
+  },
+  "edaq.elements.qubits.fixed_coupling.FixedCouplingQubit": {
+    "code": "from edaq.elements.qubits.fixed_coupling import FixedCouplingQubit\nitem = native_design.add_component(FixedCouplingQubit, \"extra_FixedCouplingQubit\")",
+    "note": "通过 Design 创建并登记组件；参数字段见下方声明。需要 QFoundry 原生源库。"
+  },
+  "edaq.elements.qubits.fixed_coupling.FixedCouplingQubit.capacitor_regions": {
+    "code": "upper, lower = parts[\"FixedCouplingQubit\"].capacitor_regions(500, 200, 40)",
+    "note": "局部尺寸参数单位 μm，返回 KLayout Region。capacitor_regions"
+  },
+  "edaq.elements.qubits.fixed_coupling.FixedCouplingQubit.isolation_region": {
+    "code": "envelope = parts[\"FixedCouplingQubit\"].isolation_region(500, 200, 40)",
+    "note": "局部尺寸参数单位 μm，返回 KLayout Region。isolation_region"
+  },
+  "edaq.elements.qubits.fixed_coupling.FixedCouplingQubit.make": {
+    "code": "# make 是生命周期钩子；rebuild 先清理旧几何再调用它。\nnative_design.rebuild(\"FixedCouplingQubit\")",
+    "note": "由 Design.rebuild 安全触发 make；不要直接重复调用堆积几何。"
+  },
+  "edaq.elements.qubits.fluxonium.Fluxonium": {
+    "code": "from edaq.elements.qubits.fluxonium import Fluxonium\nitem = design.add_component(Fluxonium, \"extra_Fluxonium\")",
+    "note": "通过 Design 创建并登记组件；参数字段见下方声明。几何示例不代表 PDK 工艺认证。"
+  },
+  "edaq.elements.qubits.fluxonium.Fluxonium.get_contact_points": {
+    "code": "contacts = parts[\"Fluxonium\"].get_contact_points()",
+    "note": "读取组件接点坐标，单位 m。"
+  },
+  "edaq.elements.qubits.fluxonium.Fluxonium.make": {
+    "code": "# make 是生命周期钩子；rebuild 先清理旧几何再调用它。\ndesign.rebuild(\"Fluxonium\")",
+    "note": "由 Design.rebuild 安全触发 make；不要直接重复调用堆积几何。"
+  },
+  "edaq.elements.qubits.qf36_qubit.QF36Qubit": {
+    "code": "from edaq.elements.qubits.qf36_qubit import QF36Qubit\nitem = native_design.add_component(QF36Qubit, \"extra_QF36Qubit\")",
+    "note": "通过 Design 创建并登记组件；参数字段见下方声明。需要 QFoundry 原生源库。"
+  },
+  "edaq.elements.qubits.qf36_qubit.QF36Qubit.make": {
+    "code": "# make 是生命周期钩子；rebuild 先清理旧几何再调用它。\nnative_design.rebuild(\"QF36Qubit\")",
+    "note": "由 Design.rebuild 安全触发 make；不要直接重复调用堆积几何。"
+  },
+  "edaq.elements.qubits.transmon.Transmon": {
+    "code": "from edaq.elements.qubits.transmon import Transmon\nitem = design.add_component(Transmon, \"extra_Transmon\")",
+    "note": "通过 Design 创建并登记组件；参数字段见下方声明。几何示例不代表 PDK 工艺认证。"
+  },
+  "edaq.elements.qubits.transmon.Transmon.get_contact_points": {
+    "code": "contacts = parts[\"Transmon\"].get_contact_points()",
+    "note": "读取组件接点坐标，单位 m。"
+  },
+  "edaq.elements.qubits.transmon.Transmon.make": {
+    "code": "# make 是生命周期钩子；rebuild 先清理旧几何再调用它。\ndesign.rebuild(\"Transmon\")",
+    "note": "由 Design.rebuild 安全触发 make；不要直接重复调用堆积几何。"
+  },
+  "edaq.elements.qubits.xmon.Xmon": {
+    "code": "from edaq.elements.qubits.xmon import Xmon\nitem = design.add_component(Xmon, \"extra_Xmon\")",
+    "note": "通过 Design 创建并登记组件；参数字段见下方声明。几何示例不代表 PDK 工艺认证。"
+  },
+  "edaq.elements.qubits.xmon.Xmon.get_contact_points": {
+    "code": "contacts = parts[\"Xmon\"].get_contact_points()",
+    "note": "读取组件接点坐标，单位 m。"
+  },
+  "edaq.elements.qubits.xmon.Xmon.make": {
+    "code": "# make 是生命周期钩子；rebuild 先清理旧几何再调用它。\ndesign.rebuild(\"Xmon\")",
+    "note": "由 Design.rebuild 安全触发 make；不要直接重复调用堆积几何。"
+  },
+  "edaq.elements.resonators.readout_resonator.ReadoutResonator": {
+    "code": "from edaq.elements.resonators.readout_resonator import ReadoutResonator\nitem = design.add_component(ReadoutResonator, \"extra_ReadoutResonator\")",
+    "note": "通过 Design 创建并登记组件；参数字段见下方声明。几何示例不代表 PDK 工艺认证。"
+  },
+  "edaq.elements.resonators.readout_resonator.ReadoutResonator.get_actual_length": {
+    "code": "print('Readout length m:', parts['ReadoutResonator'].get_actual_length())",
+    "note": "沿用本 Notebook 主示例的前置变量；Calculate actual physical length of resonator."
+  },
+  "edaq.elements.resonators.readout_resonator.ReadoutResonator.get_contact_points": {
+    "code": "contacts = parts[\"ReadoutResonator\"].get_contact_points()",
+    "note": "读取组件接点坐标，单位 m。"
+  },
+  "edaq.elements.resonators.readout_resonator.ReadoutResonator.make": {
+    "code": "# make 是生命周期钩子；rebuild 先清理旧几何再调用它。\ndesign.rebuild(\"ReadoutResonator\")",
+    "note": "由 Design.rebuild 安全触发 make；不要直接重复调用堆积几何。"
+  },
+  "edaq.elements.shapes.Rectangle": {
+    "code": "from edaq.elements.shapes import Rectangle\nitem = design.add_component(Rectangle, \"extra_Rectangle\")",
+    "note": "通过 Design 创建并登记组件；参数字段见下方声明。几何示例不代表 PDK 工艺认证。"
+  },
+  "edaq.elements.shapes.Rectangle.get_contact_points": {
+    "code": "contacts = parts[\"Rectangle\"].get_contact_points()",
+    "note": "读取组件接点坐标，单位 m。"
+  },
+  "edaq.elements.shapes.Rectangle.make": {
+    "code": "# make 是生命周期钩子；rebuild 先清理旧几何再调用它。\ndesign.rebuild(\"Rectangle\")",
+    "note": "由 Design.rebuild 安全触发 make；不要直接重复调用堆积几何。"
+  },
+  "edaq.elements.transmission_lines.cpw.CPW": {
+    "code": "from edaq.elements.transmission_lines.cpw import CPW\nitem = design.add_component(CPW, \"extra_CPW\")",
+    "note": "通过 Design 创建并登记组件；参数字段见下方声明。几何示例不代表 PDK 工艺认证。"
+  },
+  "edaq.elements.transmission_lines.cpw.CPW.get_contact_points": {
+    "code": "contacts = parts[\"CPW\"].get_contact_points()",
+    "note": "读取组件接点坐标，单位 m。"
+  },
+  "edaq.elements.transmission_lines.cpw.CPW.get_length": {
+    "code": "length_m = parts[\"CPW\"].get_length()",
+    "note": "读取路径长度，单位 m。"
+  },
+  "edaq.elements.transmission_lines.cpw.CPW.make": {
+    "code": "# make 是生命周期钩子；rebuild 先清理旧几何再调用它。\ndesign.rebuild(\"CPW\")",
+    "note": "由 Design.rebuild 安全触发 make；不要直接重复调用堆积几何。"
+  },
+  "edaq.elements.transmission_lines.qf36_route.QF36Route": {
+    "code": "from edaq.elements.transmission_lines.qf36_route import QF36Route\nitem = design.add_component(QF36Route, \"extra_QF36Route\")",
+    "note": "通过 Design 创建并登记组件；参数字段见下方声明。几何示例不代表 PDK 工艺认证。"
+  },
+  "edaq.elements.transmission_lines.qf36_route.QF36Route.get_contact_points": {
+    "code": "contacts = parts[\"QF36Route\"].get_contact_points()",
+    "note": "读取组件接点坐标，单位 m。"
+  },
+  "edaq.elements.transmission_lines.qf36_route.QF36Route.get_length": {
+    "code": "length_m = parts[\"QF36Route\"].get_length()",
+    "note": "读取路径长度，单位 m。"
+  },
+  "edaq.elements.transmission_lines.qf36_route.QF36Route.make": {
+    "code": "# make 是生命周期钩子；rebuild 先清理旧几何再调用它。\ndesign.rebuild(\"QF36Route\")",
+    "note": "由 Design.rebuild 安全触发 make；不要直接重复调用堆积几何。"
+  },
+  "edaq.equivalent_circuit.CircuitBackend": {
+    "code": "service = CalculationService([CircuitBackend()])",
+    "note": "在应用的计算服务中注册物理网表求解后端。"
+  },
+  "edaq.equivalent_circuit.CircuitBackend.evaluate": {
+    "code": "service = CalculationService([CircuitBackend()])\nresult = calculate_equivalent_circuit(circuit=lc, service=service)",
+    "note": "通常通过求解入口调用，服务负责校验上下文与请求身份。"
+  },
+  "edaq.equivalent_circuit.CircuitQuery": {
+    "code": "from qsupercircuit.queries import Frequency, energy_tolerances\nquery = CircuitQuery((1, 2), (Frequency(1),), energy_tolerances())",
+    "note": "对指定物理节点、输出和带单位的容限求解。"
+  },
+  "edaq.equivalent_circuit.CircuitQuery.network": {
+    "code": "query = CircuitQuery.network((1, 2), drive=(1, 2, 1))",
+    "note": "计算全网络频率、非谐性、静态 ZZ 和给定电荷端口的跃迁强度。"
+  },
+  "edaq.equivalent_circuit.calculate_equivalent_circuit": {
+    "code": "spectrum = calculate_equivalent_circuit(circuit=transmon)",
+    "note": "计算相对基态能级和单模跃迁，可显式关联拓扑、PDK 和服务。"
+  },
+  "edaq.equivalent_circuit.coherence.LossChannel": {
+    "code": "LossChannel(\"substrate\", \"loss_tangent\", Quantity(2e-5, \"dimensionless\"), 0.02)",
+    "note": "给材料损耗提供损耗角正切与模态参与率。"
+  },
+  "edaq.equivalent_circuit.coherence.LossChannel.one_over_f": {
+    "code": "LossChannel.one_over_f(\"bias\", amplitude=3e-3, sensitivity=Quantity(3e6, \"Hz\"), low=Quantity(0.01, \"Hz\"), high=Quantity(10, \"Hz\"))",
+    "note": "将准静态频带内的单边 1/f 偏置噪声转换为 RMS 频率抖动。"
+  },
+  "edaq.equivalent_circuit.coherence.LossChannel.parallel_resistor": {
+    "code": "LossChannel.parallel_resistor(\"shunt\", resistance=Quantity(1e6, \"ohm\"), capacitance=Quantity(100, \"fF\"))",
+    "note": "用并联 RLC 的有效模态电容计算弱阻尼弛豫。"
+  },
+  "edaq.equivalent_circuit.coherence.calculate_coherence": {
+    "code": "budget = calculate_coherence(solve_bias(0.15, 9.0), channels)\nprint(budget.outputs[\"T2\"].to(\"us\"))",
+    "note": "合并独立损耗和噪声贡献，求 Ramsey 1/e 时间。"
+  },
+  "edaq.equivalent_circuit.model.CircuitElement": {
+    "code": "coil = CircuitElement(\"L\", 1, 0, Quantity(100, \"nH\"))",
+    "note": "0 为地。J 输入 EJ/h，可按支路方向单独设置以磁通量子为单位的偏置。"
+  },
+  "edaq.equivalent_circuit.model.CircuitModel": {
+    "code": "lc = CircuitModel(\"oscillator\", (\"island\",), (cap, coil))",
+    "note": "节点名称按 1 起始编号，元素支路携带单位。"
+  },
+  "edaq.equivalent_circuit.model.CircuitModel.from_capacitance_result": {
+    "code": "model = CircuitModel.from_capacitance_result(em_result, elements=(CircuitElement(\"L\", 1, 0, Quantity(10, \"nH\")), CircuitElement(\"L\", 2, 0, Quantity(10, \"nH\"))))",
+    "note": "读取 Maxwell 矩阵与导体顺序，保留静电请求来源，按相同节点编号补齐支路。"
+  },
+  "edaq.equivalent_circuit.model.CircuitModel.from_topology": {
+    "code": "pair = CircuitModel.from_topology(topology, shunts={left: Quantity(70, \"fF\"), right: Quantity(78, \"fF\")}, junctions={left: Quantity(8.3472, \"GHz\"), right: Quantity(12, \"GHz\")}, coupling_capacitances={topology.couplings[0].name: Quantity(2, \"fF\")})",
+    "note": "给每个器件和耦合边传入物理参数。"
+  },
+  "edaq.equivalent_circuit.parallel_cz.ParallelCZEvaluation": {
+    "code": "print(evaluated.design, evaluated.with_noise, evaluated.conditional_phase_errors_rad)",
+    "note": "读取设计带、含噪声带及逐键相位误差。"
+  },
+  "edaq.equivalent_circuit.parallel_cz.ParallelCZMetrics": {
+    "code": "print(baseline.fidelity, baseline.crosstalk, baseline.excess_leakage)",
+    "note": "返回无量纲比值，乘 100 可显示为百分比。"
+  },
+  "edaq.equivalent_circuit.parallel_cz.ParallelCZModel": {
+    "code": "from edaq.equivalent_circuit import ParallelCZModel\nparallel_cz = ParallelCZModel()",
+    "note": "安装 simulation 扩展后建立参考六比特芯片块的物理与代理模型。"
+  },
+  "edaq.equivalent_circuit.parallel_cz.ParallelCZModel.baseline": {
+    "code": "baseline = parallel_cz.baseline",
+    "note": "按相同 CAB 标定协议计算未抑制基线。"
+  },
+  "edaq.equivalent_circuit.parallel_cz.ParallelCZModel.evaluate": {
+    "code": "evaluated = parallel_cz.evaluate(commands[waveform_name], include_noise=True)",
+    "note": "传播三个驱动键。开启噪声后额外计算退相干、准静态磁通噪声与校准间隔内的偏置漂移。"
+  },
+  "edaq.equivalent_circuit.parallel_cz.ParallelCZModel.reference_waveforms": {
+    "code": "commands = parallel_cz.reference_waveforms",
+    "note": "读取参考候选的均匀时间节点，节点值以磁通量子为单位。"
+  },
+  "edaq.export.export_compiled": {
+    "code": "paths = export_compiled(design, out)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.export.fracture_mask": {
+    "code": "fragment = fracture_mask(design, 'quantum', masks['quantum']['gap'], regions)",
+    "note": "沿用本 Notebook 主示例的前置变量；Break hole polygons on straight access bands before GDS serialization."
+  },
+  "edaq.interfaces.analysis.AnalysisContext": {
+    "code": "context = AnalysisContext.for_layout(routed)\nmanual = AnalysisContext(context.subject, context.revision, context.process)",
+    "note": "优先用 for_layout/for_topology 绑定源数据版本；手动构造需提供可信 revision。"
+  },
+  "edaq.interfaces.analysis.AnalysisContext.for_layout": {
+    "code": "context = AnalysisContext.for_layout(routed)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.interfaces.analysis.AnalysisContext.for_topology": {
+    "code": "topology_context = AnalysisContext.for_topology(spec, routed.pdk)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.interfaces.analysis.BackendUnavailable": {
+    "code": "expected_error(BackendUnavailable, lambda: CalculationService().evaluate(request))",
+    "note": "无后端是明确的能力缺失，不产生物理结果。"
+  },
+  "edaq.interfaces.analysis.CalculationBackend": {
+    "code": "backend = UnitEcho()\n# Protocol 为结构化约定：name、operations、evaluate(request)。\nservice = CalculationService([backend])",
+    "note": "参考上文 UnitEcho 完整实现；Protocol 本身不实例化。"
+  },
+  "edaq.interfaces.analysis.CalculationBackend.evaluate": {
+    "code": "result = backend.evaluate(request)",
+    "note": "演示后端接口；生产调用优先经 CalculationService 校验身份和单位。evaluate"
+  },
+  "edaq.interfaces.analysis.CalculationRequest": {
+    "code": "request = CalculationRequest('tutorial.echo', context, {'frequency': quantity}, model=snapshot)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.interfaces.analysis.CalculationRequest.identity": {
+    "code": "request_id = request.identity",
+    "note": "内容身份包含单位、模型、选项和设计版本。"
+  },
+  "edaq.interfaces.analysis.CalculationResult": {
+    "code": "result = CalculationResult(request.identity, request.context, {\"frequency\": Quantity(5, \"GHz\")}, \"tutorial.unit_echo\", {\"scope\": \"contract example\"})",
+    "note": "后端返回结构；该构造片段仅示范协议，物理结果必须来自实际求解。"
+  },
+  "edaq.interfaces.analysis.CalculationService": {
+    "code": "service = CalculationService()",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.interfaces.analysis.CalculationService.capabilities": {
+    "code": "print(service.capabilities(), result.outputs, len(topology_snapshot(spec, routed.pdk)))",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.interfaces.analysis.CalculationService.evaluate": {
+    "code": "result = service.evaluate(request)",
+    "note": "沿用本节 UnitEcho 和 tutorial.echo 请求；重复注册 operation 会被拒绝。evaluate"
+  },
+  "edaq.interfaces.analysis.CalculationService.register": {
+    "code": "service = CalculationService()\nservice.register(UnitEcho())",
+    "note": "沿用本节 UnitEcho 和 tutorial.echo 请求；重复注册 operation 会被拒绝。register"
+  },
+  "edaq.interfaces.analysis.Quantity": {
+    "code": "quantity = Quantity(1000, 'MHz').to('GHz')",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.interfaces.analysis.Quantity.to": {
+    "code": "quantity = Quantity(1000, 'MHz').to('GHz')",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.interfaces.analysis.content_revision": {
+    "code": "assert context.revision == content_revision(snapshot)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.interfaces.analysis.layout_snapshot": {
+    "code": "snapshot = layout_snapshot(routed)",
+    "note": "保存已装配布局的几何、端子、连接、工艺与来源；几何 WKB 坐标为 m。"
+  },
+  "edaq.interfaces.analysis.topology_snapshot": {
+    "code": "snapshot = topology_snapshot(spec, routed.pdk)",
+    "note": "保存选型拓扑与同一 PDK 的工艺及来源。"
+  },
+  "edaq.interfaces.connections.angle_error": {
+    "code": "print(plan.endpoints, angle_error(0, 180), select_terminal(a, 'coupling', 'capacitive'))",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.interfaces.connections.resolve_couplings": {
+    "code": "assignments = resolve_couplings(routed, spec)",
+    "note": "沿用本 Notebook 主示例的前置变量；Allocate all edges together, respecting terminal capacity and facing directions."
+  },
+  "edaq.interfaces.connections.select_terminal": {
+    "code": "print(plan.endpoints, angle_error(0, 180), select_terminal(a, 'coupling', 'capacitive'))",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.interfaces.connections.terminal_states": {
+    "code": "print(assignments.keys(), terminal_states(routed))",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.interfaces.plans.ConnectionPlan": {
+    "code": "plan = ConnectionPlan('AB', *bindings, 'floating_bridge', 'capacitive', topology_edge=('A', 'B'))",
+    "note": "沿用本 Notebook 主示例的前置变量；A topology relation mapped to real terminals and a route strategy."
+  },
+  "edaq.interfaces.plans.ConnectionPlan.endpoints": {
+    "code": "endpoints = plan.endpoints",
+    "note": "使用本节已创建的对象；endpoints"
+  },
+  "edaq.interfaces.plans.ConnectionPlan.validate": {
+    "code": "errors = plan.validate(design, require_opposite_normals=True)",
+    "note": "使用本节已创建的对象；validate"
+  },
+  "edaq.interfaces.plans.DeviceProfile": {
+    "code": "profile = DeviceProfile('tutorial', 'coupler', {'cap': ('coupling',)}, mechanisms=frozenset({'capacitive'}))",
+    "note": "沿用本 Notebook 主示例的前置变量；Qualified (or explicitly unqualified) capabilities for one model."
+  },
+  "edaq.interfaces.plans.DeviceProfile.supports": {
+    "code": "supported = profile.supports(\"coupling\", \"capacitive\")",
+    "note": "使用本节已创建的对象；supports"
+  },
+  "edaq.interfaces.plans.DeviceProfile.terminals_for": {
+    "code": "print(profile.terminals_for('coupling'), registry.models())",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.interfaces.plans.DeviceProfileRegistry": {
+    "code": "registry = DeviceProfileRegistry()",
+    "note": "沿用本 Notebook 主示例的前置变量；Name-indexed profile registry used by planners and provider adapters."
+  },
+  "edaq.interfaces.plans.DeviceProfileRegistry.get": {
+    "code": "profile = registry.get(\"tutorial\")",
+    "note": "使用本节已创建的对象；get"
+  },
+  "edaq.interfaces.plans.DeviceProfileRegistry.models": {
+    "code": "print(profile.terminals_for('coupling'), registry.models())",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.interfaces.plans.DeviceProfileRegistry.register": {
+    "code": "registry = DeviceProfileRegistry()\nregistry.register(profile)",
+    "note": "使用本节已创建的对象；register"
+  },
+  "edaq.interfaces.plans.DeviceProfileRegistry.require": {
+    "code": "assert registry.require('tutorial', 'coupling', 'capacitive') is profile",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.interfaces.plans.PortBinding": {
+    "code": "bindings = [PortBinding(Endpoint(n, 'cap'), 'coupling', 'capacitive') for n in ('A', 'B')]",
+    "note": "沿用本 Notebook 主示例的前置变量；A concrete terminal chosen for one side of a connection."
+  },
+  "edaq.layout.assembly.build_layout": {
+    "code": "design = build_layout(spec, placement, pdk=provider, library=library, routing=policy, router=traced_router, name='tutorial_layout')",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.layout.extracted_connectivity.verify_exported_connectivity": {
+    "code": "dc_check = verify_exported_connectivity(project_output, format=\"oas\")",
+    "note": "在成功构建项目后，可独立使用导出文件和 connectivity-check.json 检查直流端点。 v2 可声明多个导体平面及实际过孔、凸点层。"
+  },
+  "edaq.layout.geosynth.plan_geosynth": {
+    "code": "from edaq.layout.geosynth import plan_geosynth\ntargets = [{'name': 'Q0_XY', 'point': (0.0, 0.0), 'row': 0}]\nplan = plan_geosynth(targets, (-3e-3, -3e-3, 3e-3, 3e-3), width=10e-6, gap=6e-6, radius=50e-6, min_space=8e-6, pad_pitch=200e-6, corner_clearance=300e-6, grid_step=100e-6)\nassert plan['constraints']['geometry_passed']",
+    "note": "单独规划给定矩形中的控制线，坐标、宽度、间隙、圆角半径和搜索步长均用米。结果按焊盘与线路返回几何及约束检查报告。"
+  },
+  "edaq.layout.kqcircuits_composition.KQLayout": {
+    "code": "layout = KQLayout(provider, chip_size=(5e-3, 2e-3))",
+    "note": "KQCircuits 原生 PCell 的拓扑装配入口；布局长度用 SI 米，native options 用微米。"
+  },
+  "edaq.layout.metal_composition.MetalLayout": {
+    "code": "from edaq.layout.metal_composition import MetalLayout\nlayout = MetalLayout(provider, chip_size=(12e-3, 12e-3))",
+    "note": "Metal 对共享 NativeLayout 的 PDK 适配；v4 公共尺寸为米，native options 保持上游单位。"
+  },
+  "edaq.layout.metal_ground.ground_regions": {
+    "code": "ground, boundaries, signals = ground_regions(assembly.design, native_rows)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.layout.metal_ground.ground_source_revision": {
+    "code": "ground_revision = ground_source_revision(assembly.design, native_rows)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.layout.metal_ground.plan_ground_contacts": {
+    "code": "contact_plan = plan_ground_contacts(assembly.design, native_rows)",
+    "note": "沿用本 Notebook 主示例的前置变量；Reserve redundant contacts for every main-die ground island."
+  },
+  "edaq.layout.metal_ground.verify_ground_contacts": {
+    "code": "assert verify_ground_contacts(assembly.design, native_rows, contact_plan)['geometry_passed']",
+    "note": "沿用本 Notebook 主示例的前置变量；Check reservations against current ground/signal geometry and all islands."
+  },
+  "edaq.layout.metal_prototype.MetalGridPrototype": {
+    "code": "prototype = build_metal_grid_prototype(native_graph, provider=metal, pitch=3e-3)\nassert isinstance(prototype, MetalGridPrototype)",
+    "note": "构建器返回实例；沿用本节两节点图和经过示例验证的 3 mm pitch。"
+  },
+  "edaq.layout.metal_prototype.MetalGridPrototype.preview": {
+    "code": "prototype.preview(out / \"prototype.png\")",
+    "note": "使用构建器返回的对象；verify 是几何/连接检查。preview"
+  },
+  "edaq.layout.metal_prototype.MetalGridPrototype.verify": {
+    "code": "report = prototype.verify()",
+    "note": "使用构建器返回的对象；verify 是几何/连接检查。verify"
+  },
+  "edaq.layout.metal_prototype.MetalGridPrototype.write": {
+    "code": "report = prototype.write(out / \"prototype_export\")",
+    "note": "使用构建器返回的对象；verify 是几何/连接检查。write"
+  },
+  "edaq.layout.metal_prototype.build_metal_grid_prototype": {
+    "code": "prototype = build_metal_grid_prototype(native_graph, provider=metal, pitch=0.003)",
+    "note": "沿用本 Notebook 主示例的前置变量；Native fixed-capacitor grid; profiles cycle or a dict selects each node."
+  },
+  "edaq.layout.metal_q36.MetalAssembly": {
+    "code": "assembly = build_metal_q36(native_graph, provider=metal)\nassert isinstance(assembly, MetalAssembly)",
+    "note": "使用上文两节点图验证接口；36 比特可换为 6×6 图。需要 Metal。"
+  },
+  "edaq.layout.metal_q36.MetalAssembly.design": {
+    "code": "design = assembly.design",
+    "note": "取得包装内部 EDA-Q Design。"
+  },
+  "edaq.layout.metal_q36.MetalAssembly.preview": {
+    "code": "assembly.preview(out / \"assembly.png\")",
+    "note": "使用构建器返回的对象；verify 是几何/连接检查。preview"
+  },
+  "edaq.layout.metal_q36.MetalAssembly.verify": {
+    "code": "report = assembly.verify()",
+    "note": "使用构建器返回的对象；verify 是几何/连接检查。verify"
+  },
+  "edaq.layout.metal_q36.MetalAssembly.write": {
+    "code": "report = assembly.write(out / \"assembly_export\")",
+    "note": "使用构建器返回的对象；verify 是几何/连接检查。write"
+  },
+  "edaq.layout.metal_q36.build_metal_q36": {
+    "code": "models = dict.fromkeys(native_graph.nodes, 'TransmonPocket6')\nmodels[native_graph.nodes[-1]] = 'TransmonPocketTeeth'\nassembly = build_metal_q36(native_graph, provider=metal, profiles=models, package_layout='four_sides', pad_pitch=210e-6)\nprint(assembly.verify()['qubit_profiles'])",
+    "note": "按节点混合使用完整信号策略支持的原生比特，生成带驱动、磁通、读出和封装的版图。pad_pitch 是最小封装节距。需要 Metal。"
+  },
+  "edaq.layout.metal_validation.verify_assembly": {
+    "code": "assert verify_assembly(assembly.design, native_rows, assembly.routes, assembly.package_ports, assembly.field_targets)['geometry_passed']",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.layout.native_composition.NativeLayout": {
+    "code": "from edaq.layout.metal_composition import MetalLayout\nlayout = MetalLayout(provider, chip_size=(12e-3, 12e-3))",
+    "note": "共享原生会话的 PDK 组合入口；v4 公共尺寸为米，native options 保持原生单位。"
+  },
+  "edaq.layout.native_composition.NativeLayout.add": {
+    "code": "layout.add('metal.terminations.LaunchpadWirebond', 'pad', role='feedline', options={'pos_x': '-2mm'})",
+    "note": "创建目录任意器件；依赖型 QRoute 必须引用已创建的端点；多层器件需要明确层绑定。"
+  },
+  "edaq.layout.native_composition.NativeLayout.align": {
+    "code": "aligned.align(('B', 'tie'), ('A', 'tie'), distance=1e-3)",
+    "note": "布线前按真实端口坐标和法向旋转平移；distance 是米制 pin 间距。"
+  },
+  "edaq.layout.native_composition.NativeLayout.connect": {
+    "code": "layout.connect('wire', ('left', 'tie'), ('right', 'tie'), role='feedline')",
+    "note": "建立标准 ConnectionPlan 并执行 PDK 驱动的自动平面布线；必须是尚未占用的真实兼容端点。"
+  },
+  "edaq.layout.native_composition.NativeLayout.couple": {
+    "code": "coupling.couple('gap', ('left', regions[0]), ('right', regions[1]), mechanism='capacitive', maximum_gap=13e-6)",
+    "note": "选择实际几何区域记录电容/电感场耦合意图；检查间距，进入统一计算快照，不提供标定 C/M/g。"
+  },
+  "edaq.layout.native_composition.NativeLayout.interfaces": {
+    "code": "layout.interfaces('Q')",
+    "note": "报告真实引脚、原生导体区域、截面匹配和物理访问错误；不会按名称推测功能。"
+  },
+  "edaq.layout.native_composition.NativeLayout.place_topology": {
+    "code": "graph = generate_topology('grid', rows=1, columns=2)\nplaced = MetalLayout(provider)\nplaced.place_topology(graph, {n: {'identifier': 'metal.qubits.TransmonInterdigitated'} for n in graph.nodes})",
+    "note": "测量原生包络，以 PDK 路由空间决定步长；器件与 topology 节点必须完整对应，连接计划单独指定。 route_plans 可在放置前预检。"
+  },
+  "edaq.layout.native_composition.NativeLayout.preflight": {
+    "code": "port_report = grouped.preflight(plans)",
+    "note": "已实例化端口的截面、层、复用和端接预检。"
+  },
+  "edaq.layout.native_composition.NativeLayout.replace": {
+    "code": "aligned = MetalLayout(provider)\naligned.add('metal.terminations.LaunchpadWirebond', 'B')\naligned.replace('B', 'metal.terminations.LaunchpadWirebondCoupled')",
+    "note": "仅布线/耦合前替换；独立候选会话重建成功后提交，失败保留原装配。"
+  },
+  "edaq.layout.native_composition.NativeLayout.route": {
+    "code": "plan = ConnectionPlan('wire', PortBinding(Endpoint('left', 'tie'), 'feedline', 'electrical'), PortBinding(Endpoint('right', 'tie'), 'feedline', 'electrical'), route_model='metal.tlines.PolylineCPW', mechanism='electrical')\nlayout.route(plan)",
+    "note": "复用公共连接计划；检查层/芯片/截面/访问/圆角与障碍物。不可达直接报错，原生其它 QRoute 使用 add。 可传入固定路径、长度、公差及禁布区。"
+  },
+  "edaq.layout.native_composition.NativeLayout.route_group": {
+    "code": "group_result = grouped.route_group(plans)",
+    "note": "从未布线的暂存器件成组路由，保留既有网络并报告失败。"
+  },
+  "edaq.layout.native_composition.NativeLayout.to_design": {
+    "code": "design = layout.to_design()\nrequest = CalculationRequest('metal.coupling', AnalysisContext.for_layout(design), model=layout_snapshot(design))",
+    "note": "验证后生成不可变 v4 快照；按实际导体合并 DC nets，电容电极和 tee 耦合支路保持隔离；场意图进入计算模型。"
+  },
+  "edaq.layout.native_composition.NativeLayout.verify": {
+    "code": "report = layout.verify()\nassert report['geometry_passed'], report['errors']",
+    "note": "重新检查当前几何、pin、跨器件间距、CPW 包络、边界和真实端接；不替代器件内部工艺/接地/EM 验证。"
+  },
+  "edaq.layout.native_composition.NativeLayout.write": {
+    "code": "report = layout.write(out / 'mixed_design')",
+    "note": "仅验证成功后导出 review GDS/OAS 并逐区域读回，保存 verification.json；非制造掩膜发布。"
+  },
+  "edaq.layout.perimeter.plan_perimeter_fanout": {
+    "code": "fanout = plan_perimeter_fanout(escapes, pad_pitch=210e-6, min_space=6e-6, minimum_die_size=(40e-3, 30e-3))\nprint(fanout[\"side_counts\"], fanout[\"edge_pitch_m\"], fanout[\"required_size_m\"])",
+    "note": "输入 name/position/side/width/gap/radius；保持逃逸顺序并检查圆角后完整 CPW 包络。四边数量近似相等，每边焊盘按最终载片的可用边长等距铺开，预留角部和边界空间。pad_pitch 是最小节距，minimum_die_size 为已有载片尺寸下限；返回实际各边节距、法向、路径和所需尺寸。"
+  },
+  "edaq.layout.placement.infer_grid_positions": {
+    "code": "from edaq.layout import infer_grid_positions\nplaced_graph = infer_grid_positions(graph)",
+    "note": "为仅提供节点与边的拓扑搜索单位最近邻格点，保留节点与边身份。"
+  },
+  "edaq.layout.placement.place_topology": {
+    "code": "placement = place_topology(graph, pitch=0.003, center=True, origin=(0, 0))",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.layout.presets.rectangular_topology": {
+    "code": "spec, placement = rectangular_topology(rows=2, columns=3, qubit=\"test.island\", coupler=\"floating_bridge\", pitch=3e-3)",
+    "note": "兼容入口同时生成选型拓扑与米制位置；新设计优先拆分拓扑与放置。"
+  },
+  "edaq.layout.project.LayoutProject": {
+    "code": "hex_project = LayoutProject(json.loads(hex_source.read_text(encoding=\"utf-8\")))",
+    "note": "将版本化 JSON 构建为可移植工程。"
+  },
+  "edaq.layout.project.LayoutProject.document": {
+    "code": "profile_names = tuple(hex_project.document[\"profiles\"])",
+    "note": "返回可编辑的 JSON 副本，修改后可构造新 LayoutProject。"
+  },
+  "edaq.layout.project.LayoutProject.load": {
+    "code": "hex_project = LayoutProject.load(hex_source)",
+    "note": "校验工程版本、拓扑、选型和 profile 字段。"
+  },
+  "edaq.layout.project.LayoutProject.make_design": {
+    "code": "design = LayoutProject.load(project_file).make_design(\"metal\")",
+    "note": "需要所选原生 PDK。构建设计并为 Design.save 绑定可重建配方。"
+  },
+  "edaq.layout.project.LayoutProject.save": {
+    "code": "hex_project.save(saved_hex)",
+    "note": "保存可复现的器件选择和节点顺序。"
+  },
+  "edaq.layout.project.LayoutProject.with_profile_overlay": {
+    "code": "local = project.with_profile_overlay('qfoundry', {'pitch_m': 0.0036})",
+    "note": "派生一个工程，以递归覆盖指定 profile 的参数。保留 backend 与 PDK 指纹。"
+  },
+  "edaq.layout.project.build_layout_project": {
+    "code": "project_report = build_layout_project(project_file, project_profile, project_output)",
+    "note": "需要所选 PDK。按 version 1 的 JSON 拓扑和 profile 构建，检查 GDS 和 OASIS；可用 pdk_revision 固定来源。 支持 v2 及 LayoutProject。reference 可核对跨环境结果。"
+  },
+  "edaq.layout.routing.RoutingPolicy": {
+    "code": "policy = RoutingPolicy(package_layout=\"four_sides\", pad_pitch=210e-6)\nlegacy_policy = RoutingPolicy(package_layout=\"two_sides\")\ngeo_policy = RoutingPolicy(algorithm=\"geosynth\")",
+    "note": "auto 使 adaptive 默认采用四边封装，fixed_v1 保留两侧参考掩膜。四边引脚按最终载片可用边长等距展开，pad_pitch 是最小节距。carrier_die 固定时按该尺寸规划，空间不足报错；未指定则按扇出包络扩展。 主要路由尺寸须为有限正数；NaN、inf 和非正值会报错。"
+  },
+  "edaq.layout.routing.cpw_route_factory": {
+    "code": "from edaq.core import Design\nroute_design = Design(\"route_factory\", pdk=provider)\nroute = cpw_route_factory(route_design, \"demo_route\", points=[(0, 0), (1e-3, 0)], width=10e-6, gap=6e-6, radius=60e-6)",
+    "note": "适配工厂使用 QF36Route 的 width/gap/radius，均为 m；自动装配时由 route_bands 调用。"
+  },
+  "edaq.layout.routing.route_bands": {
+    "code": "def reference_router(design, devices, couplers, policy, *, route_factory):\n    route_bands(design, devices, couplers, policy, route_factory=route_factory)\nreference_layout = build_layout(spec, placement, pdk=provider, library=library, routing=policy, router=reference_router, name=\"reference_routes\")",
+    "note": "router 插件接收放置完成的对象；不要在已布线 Design 上重复调用，否则网络名称重复。"
+  },
+  "edaq.layout.routing.route_geosynth": {
+    "code": "from edaq.layout.routing import route_geosynth\ngeo_layout = build_layout(spec, placement, pdk=provider, library=library, routing=RoutingPolicy(algorithm='geosynth'), router=route_geosynth, name='geosynth_routes')\nprint(geo_layout.metadata['geosynth']['methods'])",
+    "note": "显式传入 GeoSynth 路由函数可沿用组件库的 route_factory。常规装配通过 RoutingPolicy 的 algorithm 选择同一策略。"
+  },
+  "edaq.optimization.inverse_design.InverseDesignCandidate": {
+    "code": "candidate = proposal.candidates[0]\nprint(candidate.parameters, candidate.crosscheck_prediction)",
+    "note": "几何参数和两套预测均保留单位。"
+  },
+  "edaq.optimization.inverse_design.InverseDesignModel": {
+    "code": "from edaq.optimization import InverseDesignModel\na9 = InverseDesignModel()",
+    "note": "安装 learned-design 扩展后加载 N646 流模型和两个前向预测器。"
+  },
+  "edaq.optimization.inverse_design.InverseDesignModel.build_capacitance_study": {
+    "code": "a9_design, study, electrodes = a9.build_capacitance_study(candidate.parameters, substrate_permittivity=11.45, substrate_thickness_m=500e-6)",
+    "note": "这里使用示例基片。输入实际基片参数后可把 Design 和 EMStudy 交给 EDA-Q 电磁求解服务。"
+  },
+  "edaq.optimization.inverse_design.InverseDesignModel.build_geometry": {
+    "code": "polygons_um = a9.build_geometry(candidate.parameters)",
+    "note": "返回 x1/r1/x2/r2 和地的 Shapely 多边形，坐标单位为 μm。"
+  },
+  "edaq.optimization.inverse_design.InverseDesignModel.design": {
+    "code": "proposal = a9.design(a9_targets, seed=2026120201)",
+    "note": "传入两个频率、两个非谐性、一个比特耦合和两个读出耦合目标，最多返回三个通过 CAD 与多样性筛选的候选。"
+  },
+  "edaq.optimization.inverse_design.InverseDesignModel.quantize_capacitance": {
+    "code": "quantized = a9.quantize_capacitance(labels, maxwell_ff)",
+    "note": "输入带导体标签、单位为 fF 的 Maxwell 电容矩阵。"
+  },
+  "edaq.optimization.inverse_design.InverseDesignModel.quantize_em_result": {
+    "code": "from edaq.electromagnetics import simulate_electromagnetics\nresult = simulate_electromagnetics(a9_design, study=study, service=em_service, backend=\"ansys\")\nquantized = a9.quantize_em_result(result, electrodes)",
+    "note": "配置求解服务后，使用同一模型返回的标签映射读取求解结果并量子化。"
+  },
+  "edaq.optimization.inverse_design.InverseDesignQuantization": {
+    "code": "print(quantized.observables, quantized.readout_frequencies)",
+    "note": "读取带单位的裸电路参数与两个读出频率。"
+  },
+  "edaq.optimization.inverse_design.InverseDesignResult": {
+    "code": "print(proposal.status, proposal.cad_checked, proposal.minimum_normalized_distance)",
+    "note": "读取筛选状态、CAD 检查数量及候选间最小归一化距离。"
+  },
+  "edaq.optimization.parallel_cz.ParallelCZOptimization": {
+    "code": "print(selected.name, selected.evaluation.design, selected.baseline)",
+    "note": "结果包含入选波形的节点值、基线和每个候选的计算记录。"
+  },
+  "edaq.optimization.parallel_cz.optimize_parallel_cz": {
+    "code": "from edaq.optimization import optimize_parallel_cz\nselected = optimize_parallel_cz(include_noise=False, refinement_evaluations=2)",
+    "note": "计算候选波形的设计带指标并选择保真度最高者，保真度相同则选择串扰较低者。默认对入选波形补算含噪声带。 可给定有限计算预算，在硬件约束下对入选波形进行局部调优。"
+  },
+  "edaq.optimization.problem.CandidateRejected": {
+    "code": "raise CandidateRejected('mode assignment failed')",
+    "note": "阶段可用此异常记录物理拒绝原因，继续尝试其他候选。"
+  },
+  "edaq.optimization.problem.Goal": {
+    "code": "Goal(Quantity(4, \"GHz\"), Quantity(20, \"MHz\"))",
+    "note": "误差按带单位容差归一化，也可指定单边界限。"
+  },
+  "edaq.optimization.problem.OptimizationProblem": {
+    "code": "problem = OptimizationProblem(\"transmon_design\", {\"shunt\": Variable(56,40,100,\"fF\",1)}, {\"spectrum.f01\": Goal(Quantity(4,\"GHz\"),Quantity(20,\"MHz\"))}, (stage,))",
+    "note": "阶段按依赖顺序配置，目标引用阶段返回的指标。"
+  },
+  "edaq.optimization.problem.Stage": {
+    "code": "Stage(\"spectrum\", (\"shunt\",), (), prepare, CircuitBackend().evaluate)",
+    "note": "声明参与的变量、上游阶段、请求构造和求解方法。"
+  },
+  "edaq.optimization.problem.Variable": {
+    "code": "Variable(56, 40, 100, \"fF\", 1)",
+    "note": "以声明的单位指定初值、上下界及相对于下界的参数网格。"
+  },
+  "edaq.optimization.qsteer.QSteerStrategy": {
+    "code": "policy = QSteerStrategy(replay, model=\"offline-protocol-replay\")",
+    "note": "注入原 QSteer 的 chat 客户端或回放函数，输出带约束和步长记录的参数提案。"
+  },
+  "edaq.optimization.runner.candidate_sequence": {
+    "code": "strategy = candidate_sequence([{\"shunt\":70}])",
+    "note": "初始点评价完成后依次应用给定提案。"
+  },
+  "edaq.optimization.runner.coordinate_search": {
+    "code": "proposal, decision = coordinate_search(problem, baseline[\"history\"])",
+    "note": "以最优已评价候选为中心，在各有界坐标方向尝试未访问点。"
+  },
+  "edaq.optimization.runner.run_optimization": {
+    "code": "report = run_optimization(problem, policy, max_trials=8, directory=out/\"new_run\")",
+    "note": "使用独立目录保存各候选和物理证据。恢复时继承已用调用次数和各阶段预算，可按阶段显式调整上限。"
+  },
+  "edaq.packaging.GroundBumpPolicy": {
+    "code": "packaging = GroundBumpPolicy(pitch_um=2000, refinement_pitch_um=500)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.packaging.check_ground_bumps": {
+    "code": "passed, evidence = check_ground_bumps(packaged, packaged_masks)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.packaging.disk": {
+    "code": "assert not disk(0, 0, 30).is_empty()",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.packaging.grounds": {
+    "code": "common = grounds(packaged_masks)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.packaging.plan_ground_bumps": {
+    "code": "expected_error(ValueError, lambda: plan_ground_bumps(design, packaging))",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.catalog.PDKElement": {
+    "code": "element = qfoundry.catalog.require(\"qfoundry.qubits.TransmonStar\")\nassert isinstance(element, PDKElement)",
+    "note": "目录项包含类别、源模块和类名；优先从目录取已有条目。"
+  },
+  "edaq.pdk.catalog.QFoundryCatalog": {
+    "code": "catalog = QFoundryCatalog(qfoundry.root)",
+    "note": "索引外部 QFoundry 源码；qfoundry 来自上文可用性检查。"
+  },
+  "edaq.pdk.catalog.QFoundryCatalog.create": {
+    "code": "native = catalog.create(\"qfoundry.qubits.TransmonStar\")",
+    "note": "需要 QFoundry 源库；目录参数采用上游原生单位。create"
+  },
+  "edaq.pdk.catalog.QFoundryCatalog.manifest": {
+    "code": "manifest = catalog.manifest()",
+    "note": "需要 QFoundry 源库；目录参数采用上游原生单位。manifest"
+  },
+  "edaq.pdk.catalog.QFoundryCatalog.parameters": {
+    "code": "parameters = catalog.parameters(\"qfoundry.qubits.TransmonStar\")",
+    "note": "需要 QFoundry 源库；目录参数采用上游原生单位。parameters"
+  },
+  "edaq.pdk.catalog.QFoundryCatalog.require": {
+    "code": "element = catalog.require(\"qfoundry.qubits.TransmonStar\")",
+    "note": "需要 QFoundry 源库；目录参数采用上游原生单位。require"
+  },
+  "edaq.pdk.catalog.QFoundryCatalog.write_manifest": {
+    "code": "catalog.write_manifest(out / \"qfoundry_manifest.json\")",
+    "note": "需要 QFoundry 源库；目录参数采用上游原生单位。write_manifest"
+  },
+  "edaq.pdk.drc.run_qfoundry_drc": {
+    "code": "result = run_qfoundry_drc(drc_input, session.output / \"native.lyrdb\", pdk_path=drc_provider.root, executable=drc_executable, cell=\"NARROW_METAL\", size_m=(200e-6, 200e-6))",
+    "note": "需要原始工艺规则及 KLayout CLI。违规保存在 .lyrdb。"
+  },
+  "edaq.pdk.kqcircuits.catalog.KQCatalog": {
+    "code": "catalog = KQCatalog()",
+    "note": "从当前 KQCircuits 源码发现 PCell、参数与静态资源；优先使用本地完整源码。"
+  },
+  "edaq.pdk.kqcircuits.catalog.KQCatalog.component_class": {
+    "code": "LauncherClass = catalog.component_class('kqc.elements.Launcher')",
+    "note": "统一加载并校验当前进程中的 KQCircuits 源码；QFoundry 几何和原生单元也通过同一入口加载上游模块，避免混用安装版本。"
+  },
+  "edaq.pdk.kqcircuits.catalog.KQCatalog.create": {
+    "code": "native_launcher = catalog.create('kqc.elements.Launcher', a=10, b=6)",
+    "note": "生成真实上游 PCell；可传入共享 KQSession，原生长度单位为微米。"
+  },
+  "edaq.pdk.kqcircuits.catalog.KQCatalog.manifest": {
+    "code": "source_manifest = catalog.manifest()\nprint(len(source_manifest['resources_sha256']))",
+    "note": "为 PCell 源码、图层配置和静态 GDS/OAS 资源生成 SHA256 来源记录。"
+  },
+  "edaq.pdk.kqcircuits.catalog.KQCatalog.parameters": {
+    "code": "launcher_schema = catalog.parameters('kqc.elements.Launcher')\nprint(launcher_schema['a'])",
+    "note": "查看继承后的原生参数默认值、单位、类型与说明；参数尺寸使用 KQ 原生微米。"
+  },
+  "edaq.pdk.kqcircuits.catalog.KQCatalog.profile": {
+    "code": "launcher_profile = catalog.profile('kqc.elements.Launcher')\nprint(launcher_profile.terminal_roles)",
+    "note": "从真实 PCell 端口/refpoint 提取结构能力；不会推断标定耦合参数。"
+  },
+  "edaq.pdk.kqcircuits.catalog.KQCatalog.require": {
+    "code": "launcher_model = catalog.require('kqc.elements.Launcher')",
+    "note": "用稳定标识符查询来源条目；未知器件立即报错。"
+  },
+  "edaq.pdk.kqcircuits.catalog.KQCatalog.validate_all": {
+    "code": "build_audit = catalog.validate_all()\nprint(build_audit['counts'])",
+    "note": "逐个用默认参数构建全目录，并分别报告可生成、reference-only、abstract 与失败条目；不代表任意组合或工艺验收。"
+  },
+  "edaq.pdk.kqcircuits.catalog.KQCatalog.write_manifest": {
+    "code": "catalog.write_manifest(out / 'kqcircuits_manifest.json')",
+    "note": "将源清单及其资源哈希写入 JSON，便于结果追溯。"
+  },
+  "edaq.pdk.kqcircuits.provider.KQProvider": {
+    "code": "provider = KQProvider()",
+    "note": "组合 KQ 来源目录、face/layer 语义和明确标为未认证的缺省工艺。"
+  },
+  "edaq.pdk.kqcircuits.provider.KQProvider.capacitor_islands": {
+    "code": "expected_error(NotImplementedError, lambda: provider.capacitor_islands(420, 200, 40))",
+    "note": "不以其他 PDK 原语替代 KQ 原生电容/比特；改选原生 PCell。"
+  },
+  "edaq.pdk.kqcircuits.provider.KQProvider.component_options": {
+    "code": "route_options = provider.component_options('kqc.elements.WaveguideCoplanar', role='feedline', options={'add_metal': True})",
+    "note": "按 PDK CPW 截面填写器件声明支持的 a/b/r 参数；显式用户参数优先。"
+  },
+  "edaq.pdk.kqcircuits.provider.KQProvider.junction": {
+    "code": "expected_error(NotImplementedError, lambda: provider.junction(0.25, 40))",
+    "note": "结工艺仍需原生 KQ 器件和目标工艺资格，当前不合成未验证结几何。"
+  },
+  "edaq.pdk.kqcircuits.provider.KQProvider.profile": {
+    "code": "swissmon_profile = provider.profile('kqc.qubits.Swissmon')",
+    "note": "委托 native catalog 检查选定器件的实际端口与 reference points。"
+  },
+  "edaq.pdk.kqcircuits.provider.KQProvider.provenance": {
+    "code": "provenance = provider.provenance()\nassert not provenance['process_assumptions']['fabrication_pdk']",
+    "note": "记录源码哈希及缺失的 stackup、bonding 和 junction calibration。"
+  },
+  "edaq.pdk.kqcircuits.runtime.KQCell": {
+    "code": "assert native_launcher.identifier == 'kqc.elements.Launcher'",
+    "note": "KQSession 返回保留原生层、refpoint 和参数快照的包装实例。"
+  },
+  "edaq.pdk.kqcircuits.runtime.KQCell.component": {
+    "code": "assert native_launcher.component is native_launcher",
+    "note": "兼容共享组件装配器的 placement facade；上游 PCell 对象位于 native 属性。"
+  },
+  "edaq.pdk.kqcircuits.runtime.KQCell.geometry": {
+    "code": "native_rows = native_launcher.geometry()\nassert any(row['raw'] for row in native_rows)",
+    "note": "同时暴露不可改写的原生 face/layer 行和单独标记的有限导体 review 几何。"
+  },
+  "edaq.pdk.kqcircuits.runtime.KQCell.metadata": {
+    "code": "native_metadata = native_launcher.metadata()\nassert native_metadata['raw_layers_preserved']",
+    "note": "读取原生参数、源文件、单位和导体解析策略；不含制造认证。"
+  },
+  "edaq.pdk.kqcircuits.runtime.KQCell.parse_options": {
+    "code": "native_options = native_launcher.parse_options()\nprint(native_options['a'], native_options['pos_x'])",
+    "note": "读取上游微米参数及 v4 放置变换。"
+  },
+  "edaq.pdk.kqcircuits.runtime.KQCell.ports": {
+    "code": "native_ports = native_launcher.ports()\nprint(native_ports[0]['name'], native_ports[0]['direction_declared'])",
+    "note": "端口法向只从真实 corner refpoint 得出；无方向标记保持 field/reference 接口。"
+  },
+  "edaq.pdk.kqcircuits.runtime.KQCell.reference_points": {
+    "code": "references = native_launcher.reference_points()\nprint(references.get('port'))",
+    "note": "读取变换后的全部原生 refpoint，坐标统一转换为米。"
+  },
+  "edaq.pdk.kqcircuits.runtime.KQCell.write": {
+    "code": "native_export = native_launcher.write(out / 'launcher_native.gds')",
+    "note": "导出独立 PCell 时保留上游原生图层编号并执行 GDS/OASIS 读回检查。"
+  },
+  "edaq.pdk.kqcircuits.runtime.KQSession": {
+    "code": "native_session = KQSession(catalog)",
+    "note": "创建共享 KLayout 数据库和变量上下文，供依赖型 PCell 共用。"
+  },
+  "edaq.pdk.kqcircuits.runtime.KQSession.create": {
+    "code": "native_launcher = native_session.create('kqc.elements.Launcher', name='session_launcher')",
+    "note": "在共享会话中实例化 native PCell；pos_x/pos_y 可用微米值或带单位字符串。"
+  },
+  "edaq.pdk.flipchip_v1.bundled_flipchip_v1": {
+    "code": "from edaq.pdk.flipchip_v1 import bundled_flipchip_v1\nwith bundled_flipchip_v1() as pdk:\n    print(pdk.technology.name, pdk.process_fingerprint)",
+    "note": "校验随包分发的工艺快照。退出上下文会清理临时目录，请在上下文内完成文件读取。"
+  },
+  "edaq.pdk.flipchip_v1.FlipChipV1Provider": {
+    "code": "from edaq.pdk.flipchip_v1 import FlipChipV1Provider\nflipchip_v1 = FlipChipV1Provider(os.environ['EDAQ_FLIPCHIP_V1_PDK'])",
+    "note": "加载 sc-chip-pdk 根目录并核验 Q36 归档；technology 的尺寸使用米。"
+  },
+  "edaq.pdk.flipchip_v1.FlipChipV1Provider.audit_package": {
+    "code": "audit = flipchip_v1.audit_package(review_directory, python=scpdk_python)",
+    "note": "review_directory 是已解包的交接目录。scpdk_python 为具备上游依赖的解释器。上游逐项核对交接哈希及双格式几何，对已放行包还核对平台签核文件。"
+  },
+  "edaq.pdk.flipchip_v1.FlipChipV1Provider.process": {
+    "code": "card = flipchip_v1.process\nprint(card['junction_capacitance_window_fF_per_um2'])",
+    "note": "读取原工艺请求，保留单位、来源、工程起始值和待确认字段。"
+  },
+  "edaq.pdk.flipchip_v1.FlipChipV1Provider.provenance": {
+    "code": "print(flipchip_v1.provenance()['process_fingerprint'])",
+    "note": "在设计包中记录相对资源路径和 SHA-256。总指纹绑定工艺卡、规则、版图库、核验工具及 Q36 参考归档。"
+  },
+  "edaq.pdk.flipchip_v1.FlipChipV1Provider.qualification": {
+    "code": "review = flipchip_v1.qualification()\nprint(review['missing_evidence'], review['reference36']['status'])",
+    "note": "查看过程缺项及原 36 比特交接证据。新掩膜的制造决定取决于对应交接目录的审核。"
+  },
+  "edaq.pdk.flipchip_v1.FlipChipV1Provider.readout_reference": {
+    "code": "ref = flipchip_v1.readout_reference(\"axial-direct\")\nprint(ref[\"process_request\"][\"bump\"], ref[\"geometry\"][0])",
+    "note": "读取该版 Q36 的工程约束、36 个读出腔的几何、按片间距分列的局部模型结果及加工评审文稿哈希。"
+  },
+  "edaq.pdk.flipchip_v1.FlipChipV1Provider.reference_parameters": {
+    "code": "print(flipchip_v1.reference_parameters['pad_pitch'])",
+    "note": "从已校验的 Q36 归档读取当版排布与几何参数；pad_pitch 为沿边的信号焊盘中心距，单位 µm。"
+  },
+  "edaq.pdk.flipchip_v1.FlipChipV1Provider.run_drc": {
+    "code": "screening = flipchip_v1.run_drc(carrier_gds, out / 'carrier.lyrdb', die='carrier', executable=drc_executable)",
+    "note": "传入单片加工坐标的 carrier 或 qubit 掩膜。使用工艺包的 single-die.drc 初筛，并返回掩膜、规则和标记数据库的对应关系。"
+  },
+  "edaq.pdk.metal.catalog.MetalCatalog": {
+    "code": "metal_catalog = MetalCatalog()",
+    "note": "从已安装 qiskit_metal/quantum-metal 索引组件。"
+  },
+  "edaq.pdk.metal.catalog.MetalCatalog.component_class": {
+    "code": "native_class = metal_catalog.component_class(\"metal.qubits.TransmonPocket6\")",
+    "note": "按明确 Metal 标识解析原生 QComponent 类。"
+  },
+  "edaq.pdk.metal.catalog.MetalCatalog.create": {
+    "code": "cell = metal_catalog.create(\"metal.qubits.TransmonPocket6\", name=\"ReferencePocket\")",
+    "note": "需要 Metal；options 保留上游字符串单位，端子/几何适配后采用 m。create"
+  },
+  "edaq.pdk.metal.catalog.MetalCatalog.manifest": {
+    "code": "manifest = metal_catalog.manifest()",
+    "note": "需要 Metal；options 保留上游字符串单位，端子/几何适配后采用 m。manifest"
+  },
+  "edaq.pdk.metal.catalog.MetalCatalog.parameters": {
+    "code": "options = metal_catalog.parameters(\"metal.qubits.TransmonPocket6\")",
+    "note": "需要 Metal；options 保留上游字符串单位，端子/几何适配后采用 m。parameters"
+  },
+  "edaq.pdk.metal.catalog.MetalCatalog.profile": {
+    "code": "profile = metal_catalog.profile(\"metal.qubits.TransmonPocket6\")",
+    "note": "需要 Metal；options 保留上游字符串单位，端子/几何适配后采用 m。profile"
+  },
+  "edaq.pdk.metal.catalog.MetalCatalog.require": {
+    "code": "element = metal_catalog.require(\"metal.qubits.TransmonPocket6\")",
+    "note": "需要 Metal；options 保留上游字符串单位，端子/几何适配后采用 m。require"
+  },
+  "edaq.pdk.metal.catalog.MetalCatalog.write_manifest": {
+    "code": "metal_catalog.write_manifest(out / \"metal_manifest.json\")",
+    "note": "需要 Metal；options 保留上游字符串单位，端子/几何适配后采用 m。write_manifest"
+  },
+  "edaq.pdk.metal.catalog.plain": {
+    "code": "print(plain(metal_catalog.manifest())['schema_version'], metal.provenance()['provider'])",
+    "note": "沿用本 Notebook 主示例的前置变量；Normalize upstream Dict, numpy values and nested options for JSON evidence."
+  },
+  "edaq.pdk.metal.catalog.source_root": {
+    "code": "print(source_root(), len(metal_catalog.elements))",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.metal.export.write_review_geometry": {
+    "code": "second_report = write_review_geometry(rows, out / 'metal_cell.oas')",
+    "note": "Review export keeps source layer and uses datatype = 4 * datatype_base + kind (metal=0, subtract=1, helper=2, model JJ=3). Default datatype_base=0 preserves existing exports. This is not fabrication mask synthesis."
+  },
+  "edaq.pdk.metal.provider.MetalProvider": {
+    "code": "metal = MetalProvider()",
+    "note": "器件库提供器；缺漏的工艺能力保持未配置状态。"
+  },
+  "edaq.pdk.metal.provider.MetalProvider.capacitor_islands": {
+    "code": "expected_error(NotImplementedError, lambda: metal.capacitor_islands(420, 200, 40))",
+    "note": "Metal 不提供 QFoundry 风格的岛/结工艺原语；拒绝跨工艺替代。capacitor_islands"
+  },
+  "edaq.pdk.metal.provider.MetalProvider.component_options": {
+    "code": "metal.component_options('metal.terminations.LaunchpadWirebond', role='feedline', options={'pos_x': '-1mm'})",
+    "note": "按目标 PDK profile 填写 native schema 支持的 CPW 字段；显式覆盖保持，最终端口截面仍须校验。Metal 全组合实例见 09_metal.ipynb。 ReadoutResFC 默认用与中心导体相同的槽层，显式 layer_subtract 仍可指定。"
+  },
+  "edaq.pdk.metal.provider.MetalProvider.junction": {
+    "code": "expected_error(NotImplementedError, lambda: metal.junction(0.25, 40))",
+    "note": "Metal 不提供 QFoundry 风格的岛/结工艺原语；拒绝跨工艺替代。junction"
+  },
+  "edaq.pdk.metal.provider.MetalProvider.profile": {
+    "code": "profile = metal.profile(\"metal.qubits.TransmonPocket6\")",
+    "note": "Metal 不提供 QFoundry 风格的岛/结工艺原语；拒绝跨工艺替代。profile"
+  },
+  "edaq.pdk.metal.provider.MetalProvider.provenance": {
+    "code": "provenance = metal.provenance()",
+    "note": "Metal 不提供 QFoundry 风格的岛/结工艺原语；拒绝跨工艺替代。provenance"
+  },
+  "edaq.pdk.metal.runtime.MetalCell": {
+    "code": "cell = metal_session.create(\"metal.qubits.TransmonPocket6\", name=\"CellExample\")\nassert isinstance(cell, MetalCell)",
+    "note": "由 MetalSession 创建包装对象，保持原生器件身份。"
+  },
+  "edaq.pdk.metal.runtime.MetalCell.geometry": {
+    "code": "rows = cell.geometry()",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.metal.runtime.MetalCell.metadata": {
+    "code": "print(cell.source, cell.ports(), cell.metadata()['junction_policy'])",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.metal.runtime.MetalCell.ports": {
+    "code": "ports_m = cell.ports()",
+    "note": "使用上文 Metal cell；几何导出是审查输出。ports"
+  },
+  "edaq.pdk.metal.runtime.MetalCell.source": {
+    "code": "source_path = cell.source",
+    "note": "读取原生组件定义的来源路径。"
+  },
+  "edaq.pdk.metal.runtime.MetalCell.write": {
+    "code": "report = cell.write(out / \"metal_cell_review.gds\")",
+    "note": "使用上文 Metal cell；几何导出是审查输出。write"
+  },
+  "edaq.pdk.metal.runtime.MetalSession": {
+    "code": "metal_session = MetalSession(metal_catalog)",
+    "note": "共享同一原生 Design 的会话，避免跨会话引用 Metal pins。"
+  },
+  "edaq.pdk.metal.runtime.MetalSession.create": {
+    "code": "cell = metal_session.create(\"metal.qubits.TransmonPocket6\", name=\"AdditionalPocket\", options={\"pos_x\": \"1mm\"})",
+    "note": "Build a native component in the shared session; reject duplicate names and roll back newly created pins and geometry after failure. Options retain native units."
+  },
+  "edaq.pdk.metal.runtime.validate_options": {
+    "code": "validate_options({'pos_x': '1mm'}, native_class.get_template_options(metal_session.design))",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.native.NativeCellError": {
+    "code": "try:\n    native = catalog.create(\"qfoundry.qubits.TransmonStar\")\nexcept NativeCellError as exc:\n    print(\"Native PCell failed:\", exc)",
+    "note": "捕获上游 PCell 创建、参数或几何失败。"
+  },
+  "edaq.pdk.native.NativePDKCell": {
+    "code": "native = catalog.create(\"qfoundry.qubits.TransmonStar\")\nassert isinstance(native, NativePDKCell)",
+    "note": "由目录创建原生包装对象，不手动拼装底层 KLayout Layout/Cell。"
+  },
+  "edaq.pdk.native.NativePDKCell.layers": {
+    "code": "print(native.layers(), native.ports())",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.native.NativePDKCell.ports": {
+    "code": "ports_m = native.ports()",
+    "note": "QFoundry 原生单元；导出保留其原始层号。ports"
+  },
+  "edaq.pdk.native.NativePDKCell.write": {
+    "code": "native.write(out / \"native.gds\")",
+    "note": "QFoundry 原生单元；导出保留其原始层号。write"
+  },
+  "edaq.pdk.native.create_native": {
+    "code": "element = catalog.require(\"qfoundry.qubits.TransmonStar\")\nsecond = create_native(catalog, element, {})",
+    "note": "显式取得 QFoundry 的目录条目，不能混入 Metal 的 element；参数采用上游约定。"
+  },
+  "edaq.pdk.native.declaration": {
+    "code": "element = catalog.require(\"qfoundry.qubits.TransmonStar\")\ncls = declaration(catalog.root, element)",
+    "note": "从 QFoundry 目录项解析原生 PCell 声明类；不是 Metal 组件声明。"
+  },
+  "edaq.pdk.providers.QFoundryProvider": {
+    "code": "qfoundry = QFoundryProvider()",
+    "note": "默认发现本机源库；可传显式路径或设置 EDAQ_QFOUNDRY_PDK。"
+  },
+  "edaq.pdk.providers.QFoundryProvider.capacitor_islands": {
+    "code": "upper, lower = qfoundry.capacitor_islands(420, 200, 40)",
+    "note": "此边界尺寸单位 μm；原语来自本机 QFoundry 源库。capacitor_islands"
+  },
+  "edaq.pdk.providers.QFoundryProvider.junction": {
+    "code": "junction = qfoundry.junction(0.25, 40)",
+    "note": "此边界尺寸单位 μm；原语来自本机 QFoundry 源库。junction"
+  },
+  "edaq.pdk.providers.QFoundryProvider.provenance": {
+    "code": "provenance = qfoundry.provenance()",
+    "note": "此边界尺寸单位 μm；原语来自本机 QFoundry 源库。provenance"
+  },
+  "edaq.pdk.providers.ReferenceTestProvider": {
+    "code": "provider = ReferenceTestProvider()",
+    "note": "沿用本 Notebook 主示例的前置变量；An independent analytic process for contract tests, never a fabrication PDK."
+  },
+  "edaq.pdk.providers.ReferenceTestProvider.capacitor_islands": {
+    "code": "assert len(provider.capacitor_islands(500, 220, 50)) == 2",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.providers.ReferenceTestProvider.junction": {
+    "code": "expected_error(ValueError, lambda: provider.junction(0.25, 40))",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.providers.ReferenceTestProvider.provenance": {
+    "code": "print(provider.technology.profile('drive'), provider.provenance())",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.providers.with_technology": {
+    "code": "derived = with_technology(provider, name=technology.name, cpw=cpw, layers=technology.layers)",
+    "note": "沿用本 Notebook 主示例的前置变量；Derive a rule deck while retaining the explicitly selected primitive provider."
+  },
+  "edaq.pdk.qfoundry.Junction": {
+    "code": "junction = junction_template(0.25)\nassert isinstance(junction, Junction)\nprint(junction.metal.area(), junction.cut.area(), junction.patch.area())",
+    "note": "原生结数据含金属、开口、补丁、电极和交叠区域；不由布尔占位图代替。"
+  },
+  "edaq.pdk.qfoundry.box": {
+    "code": "region = box(-10, -10, 10, 10)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.qfoundry.capacitor_islands": {
+    "code": "print(cpw_parameters(), len(capacitor_islands(420, 200, 40)))",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.qfoundry.cpw_parameters": {
+    "code": "print(cpw_parameters(), len(capacitor_islands(420, 200, 40)))",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.qfoundry.junction_template": {
+    "code": "junction = junction_template(0.25)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.qfoundry.move": {
+    "code": "shifted_region = move(region, 40, 0)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.qfoundry.pdk_root": {
+    "code": "assert pdk_root() == qfoundry.root",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.qfoundry.to_region": {
+    "code": "assert (to_region(shape) ^ region).is_empty()",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.qfoundry.to_shapely": {
+    "code": "shape = to_shapely(region)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.qpdk.catalog.QPDKCatalog": {
+    "code": "from edaq.pdk.qpdk import QPDKCatalog\nqpdk_catalog = QPDKCatalog()",
+    "note": "使用当前环境安装的 qpdk。"
+  },
+  "edaq.pdk.qpdk.catalog.QPDKCatalog.create": {
+    "code": "qpdk_catalog.create('straight', length=250)",
+    "note": "原生工厂长度用微米。"
+  },
+  "edaq.pdk.qpdk.catalog.QPDKCatalog.cross_section": {
+    "code": "qpdk_catalog.cross_section('cpw', width=12)",
+    "note": "实例化可交给上游走线的截面。"
+  },
+  "edaq.pdk.qpdk.catalog.QPDKCatalog.cross_sections": {
+    "code": "qpdk_catalog.cross_sections",
+    "note": "列出全部注册截面名称。"
+  },
+  "edaq.pdk.qpdk.catalog.QPDKCatalog.manifest": {
+    "code": "qpdk_catalog.manifest()['resources_sha256']",
+    "note": "查看工艺源资源哈希。"
+  },
+  "edaq.pdk.qpdk.catalog.QPDKCatalog.parameters": {
+    "code": "qpdk_catalog.parameters('transform_component')",
+    "note": "查询默认值与必填参数。"
+  },
+  "edaq.pdk.qpdk.catalog.QPDKCatalog.require": {
+    "code": "qpdk_catalog.require('xmon_transmon')",
+    "note": "解析并返回原生型号条目。"
+  },
+  "edaq.pdk.qpdk.drc.run_qpdk_drc": {
+    "code": "run_qpdk_drc(native_gds, out / 'qpdk_line.lyrdb', cell=native.name, size_m=(1e-3, 1e-3), executable=klayout)",
+    "note": "本地 KLayout 工艺几何检查需要可执行文件。"
+  },
+  "edaq.pdk.qpdk.drc.run_qpdk_hosted_drc": {
+    "code": "from edaq.pdk.qpdk import run_qpdk_hosted_drc\nrun_qpdk_hosted_drc(native_gds, out / 'hosted.lyrdb', project='configured-qpdk-project')",
+    "note": "需要已认证的 GDSFactory+ QPDK 项目，该调用提交 GDS。"
+  },
+  "edaq.pdk.qpdk.provider.QPDKProvider": {
+    "code": "from edaq.pdk.qpdk import QPDKProvider\nqpdk_provider = QPDKProvider()",
+    "note": "加载安装的原生目录、层与工艺资料。"
+  },
+  "edaq.pdk.qpdk.provider.QPDKProvider.process_evidence": {
+    "code": "evidence = provider.process_evidence(design)",
+    "note": "从上游 QPDK 的 M1 叠层和硅材料中读取单片工艺证据。"
+  },
+  "edaq.pdk.qpdk.provider.QPDKProvider.provenance": {
+    "code": "qpdk_provider.provenance()['versions']",
+    "note": "查看参与工程锁定的依赖版本。"
+  },
+  "edaq.pdk.qpdk.runtime.export_qpdk_layout": {
+    "code": "from edaq.core import Design\nfrom edaq.devices.qpdk_component import QPDKComponent\nfrom edaq.pdk.qpdk import export_qpdk_layout\nqpdk_design = Design('qpdk_native', pdk=qpdk_provider)\nqpdk_design.add_component(QPDKComponent, 'line', element='straight')\nexport_qpdk_layout(qpdk_design, out / 'line.gds')",
+    "note": "写入保留原生层次的 GDS 或 OASIS。"
+  },
+  "edaq.pdk.qualification.ProcessEvidence": {
+    "code": "evidence = ProcessEvidence()",
+    "note": "沿用本 Notebook 主示例的前置变量；References to externally supplied, revisioned fabrication data."
+  },
+  "edaq.pdk.qualification.ProcessEvidence.revision": {
+    "code": "revision = evidence.revision",
+    "note": "工艺证据内容的版本指纹。"
+  },
+  "edaq.pdk.qualification.qualify_process": {
+    "code": "qualification = qualify_process(design, evidence)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.registry.ProjectBackend": {
+    "code": "adapter = ProjectBackend(provider=qfoundry_backend.provider, validate=qfoundry_backend.validate, export=qfoundry_backend.export, run_drc=qfoundry_backend.run_drc)",
+    "note": "插件包使用此对象声明项目校验、PDK 加载、构建和可选的逐片 DRC 回调，通过 edaq.project_backends 入口公开。"
+  },
+  "edaq.pdk.registry.get_project_backend": {
+    "code": "qfoundry_backend = get_project_backend('qfoundry')",
+    "note": "按 profile 的 backend 名获取适配器，核对是否提供原生 DRC。"
+  },
+  "edaq.pdk.registry.project_backend_names": {
+    "code": "names = project_backend_names()",
+    "note": "读取当前 Python 环境中已登记的项目后端名称。"
+  },
+  "edaq.pdk.sqdmetal.SQDMetalProvider": {
+    "code": "sqd_provider = SQDMetalProvider()\nassert \"sqdmetal.Xmon.Xmon\" in sqd_provider.catalog.elements",
+    "note": "启用 Metal，并设置 EDAQ_SQDMETAL_SOURCE 指向 SQDMetal checkout。"
+  },
+  "edaq.pdk.sqdmetal.SQDMetalProvider.provenance": {
+    "code": "sqd_sources = sqd_provider.provenance()[\"additional_sources_sha256\"][\"sqdmetal\"]\nassert \"SQDMetal/Comps/Xmon.py\" in sqd_sources",
+    "note": "沿用前述成功执行的 SQDMetal Xmon 示例。"
+  },
+  "edaq.pdk.technology.CPWProfile": {
+    "code": "section = CPWProfile(2.4e-05, 1.2e-05, 6e-05)",
+    "note": "米制宽度、间距、半径须为有限正数。Technology 检查宽度/间距与工艺规则一致。"
+  },
+  "edaq.pdk.technology.MaskLayer": {
+    "code": "layer = MaskLayer(41, 2, 'negative')",
+    "note": "layer/datatype 为 0–65535 整数，polarity 为 positive/negative；非法标识直接报错。"
+  },
+  "edaq.pdk.technology.PDKProvider": {
+    "code": "provider = ReferenceTestProvider()\n# 结构化协议要求 technology/catalog 和三项原语/来源方法。\nrequire_backend(provider)",
+    "note": "结构化 PDK 协议；使用具体 provider，不实例化 Protocol。"
+  },
+  "edaq.pdk.technology.PDKProvider.provenance": {
+    "code": "provenance = provider.provenance()",
+    "note": "此处 provider 为 ReferenceTestProvider；测试 provider 不包含物理结工艺。provenance"
+  },
+  "edaq.pdk.technology.ProcessRules": {
+    "code": "rules = ProcessRules(min_width=4e-06, min_space=8e-06, capacitive_gap=1.8e-05)",
+    "note": "最小宽度、间距、网格和容性间隔均须为有限正数，单位米。"
+  },
+  "edaq.pdk.technology.Technology": {
+    "code": "technology = Technology('tutorial_rule_deck', rules, cpw, {'base_metal': layer}, supported_models=provider.technology.supported_models, status='contract_test_only')",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.technology.Technology.profile": {
+    "code": "drive_cpw = provider.technology.profile(\"drive\")",
+    "note": "按用途取得 CPW 的线宽、间隙和弯曲半径，单位 m。"
+  },
+  "edaq.pdk.technology.Technology.require_model": {
+    "code": "provider.technology.require_model('test.island')",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.technology.require_backend": {
+    "code": "require_backend(provider)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.pdk.technology.require_primitives": {
+    "code": "require_primitives(drc_provider, \"capacitor_islands\", \"junction\")",
+    "note": "检查选定 QFoundry 工艺实际声明的制作原语。"
+  },
+  "edaq.pdk.verification.verify_catalog": {
+    "code": "RUN_CATALOG_VERIFICATION = False\nif RUN_CATALOG_VERIFICATION:\n    report = verify_catalog(catalog, out / \"all_qfoundry\")",
+    "note": "需要完整本地 QFoundry 源库及其外部依赖；逐项创建、导出、读回并记录不可用项，不是制造认证。"
+  },
+  "edaq.qf36.QF36Parameters": {
+    "code": "from edaq.qf36 import QF36Parameters\nprint(QF36Parameters())",
+    "note": "冻结版图回归接口。涉及完整设计的调用需要本地 QFoundry PDK。"
+  },
+  "edaq.qf36.build_qf36": {
+    "code": "from edaq.qf36 import build_qf36\nfrozen = build_qf36()",
+    "note": "冻结版图回归接口。涉及完整设计的调用需要本地 QFoundry PDK。"
+  },
+  "edaq.qf36.build_qf36_variant": {
+    "code": "from edaq.qf36 import build_qf36_variant\nvariant = build_qf36_variant(\"tunable\")",
+    "note": "冻结版图回归接口。涉及完整设计的调用需要本地 QFoundry PDK。"
+  },
+  "edaq.qf36.export_qf36": {
+    "code": "from edaq.qf36 import build_qf36, export_qf36\nexport_qf36(build_qf36(), out / \"q36_frozen\")",
+    "note": "冻结版图回归接口。涉及完整设计的调用需要本地 QFoundry PDK。"
+  },
+  "edaq.qf36.half_wave_length_um": {
+    "code": "from edaq.qf36 import half_wave_length_um\nprint(half_wave_length_um(6.0))",
+    "note": "冻结版图回归接口。涉及完整设计的调用需要本地 QFoundry PDK。"
+  },
+  "edaq.qf36_masks.Masks": {
+    "code": "from edaq import qf36_masks\nfrom edaq.qf36 import build_qf36\nfrozen = build_qf36()\nmasks = qf36_masks.compile_masks(frozen)\nassert isinstance(masks, qf36_masks.Masks)",
+    "note": "冻结版图回归接口。涉及完整设计的调用需要本地 QFoundry PDK。"
+  },
+  "edaq.qf36_masks.compile_masks": {
+    "code": "from edaq import qf36_masks\nfrom edaq.qf36 import build_qf36\nfrozen = build_qf36()\nmasks = qf36_masks.compile_masks(frozen)",
+    "note": "冻结版图回归接口。涉及完整设计的调用需要本地 QFoundry PDK。"
+  },
+  "edaq.qf36_masks.component_regions": {
+    "code": "from edaq import qf36_masks\nfrom edaq.qf36 import build_qf36\nfrozen = build_qf36()\nregions = qf36_masks.component_regions(frozen, next(iter(frozen.components.values())))",
+    "note": "冻结版图回归接口。涉及完整设计的调用需要本地 QFoundry PDK。"
+  },
+  "edaq.qf36_masks.disk": {
+    "code": "from edaq import qf36_masks\nprint('底层 μm 几何:', qf36_masks.floor(10000).area(), qf36_masks.disk(0, 0, 30).area())",
+    "note": "冻结版图回归接口。涉及完整设计的调用需要本地 QFoundry PDK。"
+  },
+  "edaq.qf36_masks.export_masks": {
+    "code": "from edaq import qf36_masks\nfrom edaq.qf36 import build_qf36\nfrozen = build_qf36()\nqf36_masks.export_masks(frozen, out / 'q36_masks')",
+    "note": "冻结版图回归接口。涉及完整设计的调用需要本地 QFoundry PDK。"
+  },
+  "edaq.qf36_masks.floor": {
+    "code": "from edaq import qf36_masks\nprint('底层 μm 几何:', qf36_masks.floor(10000).area(), qf36_masks.disk(0, 0, 30).area())",
+    "note": "冻结版图回归接口。涉及完整设计的调用需要本地 QFoundry PDK。"
+  },
+  "edaq.qf36_masks.fracture_carrier": {
+    "code": "from edaq import qf36_masks\nfrom edaq.qf36 import QF36Parameters\nfrom edaq.qf36 import build_qf36\nfrozen = build_qf36()\nmasks = qf36_masks.compile_masks(frozen)\npieces = qf36_masks.fracture_carrier(masks, QF36Parameters().carrier_die_um / 2)",
+    "note": "冻结版图回归接口。涉及完整设计的调用需要本地 QFoundry PDK。"
+  },
+  "edaq.qf36_masks.fracture_quantum": {
+    "code": "from edaq import qf36_masks\nfrom edaq.qf36 import QF36Parameters\nfrom edaq.qf36 import build_qf36\nfrozen = build_qf36()\nmasks = qf36_masks.compile_masks(frozen)\npieces = qf36_masks.fracture_quantum(masks.quantum_gap, masks, QF36Parameters().qubit_die_um / 2)",
+    "note": "冻结版图回归接口。涉及完整设计的调用需要本地 QFoundry PDK。"
+  },
+  "edaq.qf36_masks.read_layer": {
+    "code": "from edaq import qf36_masks\nfrom edaq.qf36 import build_qf36\nfrozen = build_qf36()\nqf36_masks.export_masks(frozen, out / \"q36_masks\")\nregion = qf36_masks.read_layer(out / \"q36_masks/qf36_tqtc_qubit.gds\", (1, 0))",
+    "note": "冻结版图回归接口。涉及完整设计的调用需要本地 QFoundry PDK。"
+  },
+  "edaq.qf36_validation.conflicts": {
+    "code": "from edaq import qf36_masks, qf36_validation\nassert qf36_validation.conflicts([('a', qf36_masks.disk(0, 0, 30)), ('b', qf36_masks.disk(100, 0, 30))]) == []",
+    "note": "冻结版图回归接口。涉及完整设计的调用需要本地 QFoundry PDK。"
+  },
+  "edaq.qf36_validation.math_dist": {
+    "code": "from edaq import qf36_validation\nassert qf36_validation.math_dist((0, 0), (3, 4)) == 5",
+    "note": "冻结版图回归接口。涉及完整设计的调用需要本地 QFoundry PDK。"
+  },
+  "edaq.qf36_validation.validate_qf36": {
+    "code": "from edaq import qf36_masks, qf36_validation\nfrom edaq.qf36 import build_qf36\nfrozen = build_qf36()\nmasks = qf36_masks.compile_masks(frozen)\nfrozen_report = qf36_validation.validate_qf36(frozen, masks=masks)",
+    "note": "冻结版图回归接口。涉及完整设计的调用需要本地 QFoundry PDK。"
+  },
+  "edaq.renderers.base.RendererBase": {
+    "code": "renderer = get_renderer(\"matplotlib\", single)\nassert isinstance(renderer, RendererBase)",
+    "note": "抽象渲染器协议，通过具体 get_renderer 实例使用。"
+  },
+  "edaq.renderers.base.RendererBase.export": {
+    "code": "renderer.export(str(out / \"base_renderer.png\"))",
+    "note": "抽象渲染器协议，通过具体 get_renderer 实例使用。"
+  },
+  "edaq.renderers.base.RendererBase.render": {
+    "code": "fig = renderer.render()",
+    "note": "抽象渲染器协议，通过具体 get_renderer 实例使用。"
+  },
+  "edaq.renderers.chip_scene.build_chip_scene": {
+    "code": "from edaq.renderers.chip_scene import build_chip_scene\nscene_3d = build_chip_scene(compiled_3d)\nassert scene_3d['schematic'] and scene_3d['layers']",
+    "note": "沿用本节已编译的参考工程。网格坐标用 µm。提供带来源及各物理层绝对 z_m 的 ProcessEvidence 时使用实测或已定义的层栈；缺少层栈时标为示意。"
+  },
+  "edaq.renderers.compiled_review.render_compiled": {
+    "code": "from edaq.renderers.compiled_review import render_compiled\npath = render_compiled(routed, out / \"compiled_review\")\nsession.image(path)",
+    "note": "使用当前已装配的双 die 布局生成物理掩膜审查图。"
+  },
+  "edaq.renderers.gds_renderer.GDSRenderer": {
+    "code": "gds = GDSRenderer(single)",
+    "note": "沿用本 Notebook 主示例的前置变量；Renderer for exporting designs to GDSII format."
+  },
+  "edaq.renderers.gds_renderer.GDSRenderer.export": {
+    "code": "gds.export(str(out / 'single.gds'))",
+    "note": "沿用本 Notebook 主示例的前置变量；Export design to GDS file."
+  },
+  "edaq.renderers.gds_renderer.GDSRenderer.get_statistics": {
+    "code": "print(gds.get_statistics())",
+    "note": "沿用本 Notebook 主示例的前置变量；Get rendering statistics."
+  },
+  "edaq.renderers.gds_renderer.GDSRenderer.render": {
+    "code": "gds.render()",
+    "note": "沿用本 Notebook 主示例的前置变量；Render design to GDS library object."
+  },
+  "edaq.renderers.get_renderer": {
+    "code": "renderer = get_renderer('matplotlib', single)",
+    "note": "沿用本 Notebook 主示例的前置变量；Factory function to get renderer by type."
+  },
+  "edaq.renderers.hfss_renderer.HFSSRenderer": {
+    "code": "hfss = HFSSRenderer(design, solution_type='Eigenmode', frequency='5GHz')",
+    "note": "沿用本 Notebook 主示例的前置变量；Renderer for Ansys HFSS electromagnetic simulation."
+  },
+  "edaq.renderers.hfss_renderer.HFSSRenderer.export": {
+    "code": "hfss.export(str(out / 'tutorial.aedt'))",
+    "note": "需要 RUN_HFSS=True 及可用 Ansys/AEDT 环境；沿用本 Notebook 主示例的前置变量；Export design to HFSS project file."
+  },
+  "edaq.renderers.hfss_renderer.HFSSRenderer.get_simulation_info": {
+    "code": "print(hfss.get_simulation_info())",
+    "note": "沿用本 Notebook 主示例的前置变量；Get simulation setup information."
+  },
+  "edaq.renderers.hfss_renderer.HFSSRenderer.render": {
+    "code": "project = hfss.render()",
+    "note": "需要 RUN_HFSS=True 及可用 Ansys/AEDT 环境；沿用本 Notebook 主示例的前置变量；Render design to HFSS project."
+  },
+  "edaq.renderers.flipchip_v1_scene.build_flipchip_v1_scene": {
+    "code": "from edaq.renderers.flipchip_v1_scene import build_flipchip_v1_scene\nif __import__(\"importlib\").util.find_spec(\"klayout\") is not None:\n    handoff = build_flipchip_v1_scene()\n    assert handoff[\"handoff\"] and not handoff[\"fabrication_released\"]\n    print(handoff[\"source\"], handoff[\"chip_gap_um\"])",
+    "note": "默认读取内置的 Q36 交付。也可传入带工艺请求及校验清单的 Flip-Chip V1 ZIP。网格数组以 µm 为单位，不用于加工或电磁求解。"
+  },
+  "edaq.renderers.matplotlib_renderer.MatplotlibRenderer": {
+    "code": "renderer = MatplotlibRenderer(single, show_ports=True, show_refpoints=True)",
+    "note": "用于单芯片逻辑预览；多芯片物理掩膜使用 compiled_review。"
+  },
+  "edaq.renderers.matplotlib_renderer.MatplotlibRenderer.export": {
+    "code": "renderer.export(str(out / \"preview.png\"), dpi=120)",
+    "note": "使用本节已创建的对象；export"
+  },
+  "edaq.renderers.matplotlib_renderer.MatplotlibRenderer.render": {
+    "code": "fig = renderer.render()",
+    "note": "使用本节已创建的对象；render"
+  },
+  "edaq.renderers.matplotlib_renderer.MatplotlibRenderer.show": {
+    "code": "# 在交互式 Matplotlib 后端使用；本教程批量执行使用 Agg。\nrenderer.show()",
+    "note": "使用本节已创建的对象；show"
+  },
+  "edaq.renderers.qf36_review.draw": {
+    "code": "from edaq.renderers.qf36_review import draw\nfrom edaq.pdk.qfoundry import box\nfig, ax = plt.subplots()\ndraw(ax, box(-10, -10, 10, 10), \"#456789\", scale=1)\nax.set_xlim(-15, 15)\nax.set_ylim(-15, 15)\nax.set_aspect(\"equal\")\nsession.figure(fig, \"region_review.png\")",
+    "note": "输入 1 nm 网格 KLayout Region；默认显示 mm，scale=1 显示 μm。保留孔洞轮廓。"
+  },
+  "edaq.renderers.qf36_review.render_qf36": {
+    "code": "from edaq.qf36 import build_qf36\nfrom edaq.qf36_masks import export_masks\nfrom edaq.renderers.qf36_review import render_qf36\nRUN_FROZEN_REVIEW = False\nif RUN_FROZEN_REVIEW:\n    frozen = build_qf36()\n    target = out / \"frozen_q36_review\"\n    export_masks(frozen, target)\n    render_qf36(frozen, target)",
+    "note": "重型冻结 Q36 审查专用；需要 QFoundry 源库及先导出的原始掩膜。普通 routed Design 使用 render_compiled。"
+  },
+  "edaq.topology.algorithms.TopologyAlgorithms": {
+    "code": "registry = TopologyAlgorithms()",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.topology.algorithms.TopologyAlgorithms.generate": {
+    "code": "chain = registry.generate('chain', count=4)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.topology.algorithms.TopologyAlgorithms.names": {
+    "code": "print(registry.names(), algorithms.names(), adapted.provenance)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.topology.algorithms.TopologyAlgorithms.register": {
+    "code": "reference_registry = TopologyAlgorithms()\nreference_registry.register(\"chain\", lambda count=3: grid_topology(rows=1, columns=count))\nchain = reference_registry.generate(\"chain\", count=4)",
+    "note": "在新注册表中登记算法，避免重复注册主示例已有的 chain。"
+  },
+  "edaq.topology.algorithms.default_algorithms": {
+    "code": "algorithms = default_algorithms()",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.topology.algorithms.generate_topology": {
+    "code": "grid = generate_topology('grid', rows=2, columns=3, edges='none')",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.topology.algorithms.grid_topology": {
+    "code": "variants = {'full': grid_topology(rows=2, columns=3), 'random': generate_topology('grid', rows=2, columns=3, edges='random', edge_count=3, seed=42), 'connected': generate_topology('grid', rows=2, columns=3, edges='connected', edge_count=5, seed=42), 'hex': hex_topology(cells=2)}",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.topology.algorithms.hex_topology": {
+    "code": "variants = {'full': grid_topology(rows=2, columns=3), 'random': generate_topology('grid', rows=2, columns=3, edges='random', edge_count=3, seed=42), 'connected': generate_topology('grid', rows=2, columns=3, edges='connected', edge_count=5, seed=42), 'hex': hex_topology(cells=2)}",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.topology.algorithms.original_edaq_algorithm": {
+    "code": "reference_algorithms = default_algorithms()\nreference_algorithms.register(\"original_adapter\", original_edaq_algorithm(lambda: {\"positions\": graph.positions, \"edges\": graph.edges}))\nadapted = reference_algorithms.generate(\"original_adapter\")",
+    "note": "callback 适配原 EDA-Q 的 topology/options 数据；不代表已迁移 QASM 优化器。"
+  },
+  "edaq.topology.graph.TopologyGraph": {
+    "code": "direct = TopologyGraph(graph.nodes, graph.edges, graph.positions)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.topology.graph.TopologyGraph.add_edges": {
+    "code": "edited = graph.add_node('Q02', (0, 1)).add_edges([('Q00', 'Q02')])",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.topology.graph.TopologyGraph.add_grid_edges": {
+    "code": "grid = grid.add_grid_edges(rows=(0, 1), columns=(0, 1, 2))",
+    "note": "沿用本 Notebook 主示例的前置变量；Original EDA-Q batch row/column adjacent connections on logical coordinates."
+  },
+  "edaq.topology.graph.TopologyGraph.add_node": {
+    "code": "edited = graph.add_node('Q02', (0, 1)).add_edges([('Q00', 'Q02')])",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.topology.graph.TopologyGraph.load": {
+    "code": "loaded = TopologyGraph.load(out / 'topology.json')",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.topology.graph.TopologyGraph.remove_edge": {
+    "code": "without_edge = graph.remove_edge(\"Q00\", \"Q01\")\nassert graph.edges and not without_edge.edges",
+    "note": "从原始 graph 派生新图；删除不存在的边会抛 KeyError。"
+  },
+  "edaq.topology.graph.TopologyGraph.remove_node": {
+    "code": "without_node = graph.remove_node(\"Q01\")\nassert \"Q01\" in graph.nodes and \"Q01\" not in without_node.nodes",
+    "note": "移除节点及其关联边；沿用原始 graph，避免对已删除节点重复操作。"
+  },
+  "edaq.topology.graph.TopologyGraph.save": {
+    "code": "grid.save(out / 'topology.json')",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.topology.graph.TopologyGraph.select_models": {
+    "code": "spec = graph.select_models(qubit='test.island', coupler='floating_bridge', devices={'Q00': DeviceSpec('Q00', 'test.island', {'island_width': '520um'})}, couplings={0: CouplingSpec('custom_edge', 'Q00', 'Q01', 'floating_bridge', gap=1.8e-05)})",
+    "note": "沿用本 Notebook 主示例的前置变量；Bind logical identities to device choices, preserving every edge identity."
+  },
+  "edaq.topology.graph.custom_topology": {
+    "code": "graph = custom_topology(positions={'Q00': (0, 0), 'Q01': (1, 0)}, edges=[('Q00', 'Q01')])",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.topology.graph.from_edaq_options": {
+    "code": "imported = from_edaq_options({'positions': graph.positions, 'edges': graph.edges})",
+    "note": "沿用本 Notebook 主示例的前置变量；Import original EDA-Q positions/edges; coordinates stay dimensionless."
+  },
+  "edaq.topology.qasm.qasm_topology": {
+    "code": "qasm_graph = qasm_topology(qasm_path, seed=11)",
+    "note": "需要 edaq[qasm]。输入 OpenQASM 2 文件并使用固定种子搜索。"
+  },
+  "edaq.topology.rectangular_topology": {
+    "code": "preset_spec, placement = rectangular_topology(1, 2, qubit='test.island', coupler='floating_bridge')",
+    "note": "沿用本 Notebook 主示例的前置变量；Array layout preset. New topology-only designs use generate_topology('grid')."
+  },
+  "edaq.topology.spec.CouplingSpec": {
+    "code": "spec = graph.select_models(qubit='test.island', coupler='floating_bridge', devices={'Q00': DeviceSpec('Q00', 'test.island', {'island_width': '520um'})}, couplings={0: CouplingSpec('custom_edge', 'Q00', 'Q01', 'floating_bridge', gap=1.8e-05)})",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.topology.spec.DeviceSpec": {
+    "code": "spec = graph.select_models(qubit='test.island', coupler='floating_bridge', devices={'Q00': DeviceSpec('Q00', 'test.island', {'island_width': '520um'})}, couplings={0: CouplingSpec('custom_edge', 'Q00', 'Q01', 'floating_bridge', gap=1.8e-05)})",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.topology.spec.TopologySpec": {
+    "code": "manual = TopologySpec((DeviceSpec('A', 'test.island'), DeviceSpec('B', 'test.island')), (CouplingSpec('AB', 'A', 'B', 'floating_bridge'),))",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.topology.spec.TopologySpec.validate": {
+    "code": "spec.validate()",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.utils.exceptions.ComponentError": {
+    "code": "from edaq.utils.exceptions import ComponentError\ntry:\n    raise ComponentError(\"tutorial diagnostic\")\nexcept ComponentError as exc:\n    print(str(exc))",
+    "note": "异常类型示例；真实调用中捕获对应失败并保留诊断信息。"
+  },
+  "edaq.utils.exceptions.ComponentNotFoundError": {
+    "code": "from edaq.utils.exceptions import ComponentNotFoundError\ntry:\n    raise ComponentNotFoundError(\"tutorial diagnostic\")\nexcept ComponentNotFoundError as exc:\n    print(str(exc))",
+    "note": "异常类型示例；真实调用中捕获对应失败并保留诊断信息。"
+  },
+  "edaq.utils.exceptions.EDAQError": {
+    "code": "from edaq.utils.exceptions import EDAQError\ntry:\n    raise EDAQError(\"tutorial diagnostic\")\nexcept EDAQError as exc:\n    print(str(exc))",
+    "note": "异常类型示例；真实调用中捕获对应失败并保留诊断信息。"
+  },
+  "edaq.utils.exceptions.GeometryError": {
+    "code": "from edaq.utils.exceptions import GeometryError\ntry:\n    raise GeometryError(\"tutorial diagnostic\")\nexcept GeometryError as exc:\n    print(str(exc))",
+    "note": "异常类型示例；真实调用中捕获对应失败并保留诊断信息。"
+  },
+  "edaq.utils.exceptions.NameConflictError": {
+    "code": "from edaq.utils.exceptions import NameConflictError\ntry:\n    raise NameConflictError(\"tutorial diagnostic\")\nexcept NameConflictError as exc:\n    print(str(exc))",
+    "note": "异常类型示例；真实调用中捕获对应失败并保留诊断信息。"
+  },
+  "edaq.utils.exceptions.ParameterError": {
+    "code": "from edaq.utils.exceptions import ParameterError\ntry:\n    raise ParameterError(\"tutorial diagnostic\")\nexcept ParameterError as exc:\n    print(str(exc))",
+    "note": "异常类型示例；真实调用中捕获对应失败并保留诊断信息。"
+  },
+  "edaq.utils.exceptions.ParameterValidationError": {
+    "code": "from edaq.utils.exceptions import ParameterValidationError\ntry:\n    raise ParameterValidationError(\"tutorial diagnostic\")\nexcept ParameterValidationError as exc:\n    print(str(exc))",
+    "note": "异常类型示例；真实调用中捕获对应失败并保留诊断信息。"
+  },
+  "edaq.utils.exceptions.PortError": {
+    "code": "from edaq.utils.exceptions import PortError\ntry:\n    raise PortError(\"tutorial diagnostic\")\nexcept PortError as exc:\n    print(str(exc))",
+    "note": "异常类型示例；真实调用中捕获对应失败并保留诊断信息。"
+  },
+  "edaq.utils.exceptions.PortNotFoundError": {
+    "code": "from edaq.utils.exceptions import PortNotFoundError\ntry:\n    raise PortNotFoundError(\"tutorial diagnostic\")\nexcept PortNotFoundError as exc:\n    print(str(exc))",
+    "note": "异常类型示例；真实调用中捕获对应失败并保留诊断信息。"
+  },
+  "edaq.utils.exceptions.RenderError": {
+    "code": "from edaq.utils.exceptions import RenderError\ntry:\n    raise RenderError(\"tutorial diagnostic\")\nexcept RenderError as exc:\n    print(str(exc))",
+    "note": "异常类型示例；真实调用中捕获对应失败并保留诊断信息。"
+  },
+  "edaq.utils.geometry_utils.create_circle": {
+    "code": "table.add(shape.id, shape.name, create_circle((0, 0), 1e-05), 'base_metal')",
+    "note": "沿用本 Notebook 主示例的前置变量；Create a circular polygon."
+  },
+  "edaq.utils.geometry_utils.create_meander_path": {
+    "code": "print(len(create_meander_path((0, 0), (0.001, 0), 5e-05, 0.0001)))",
+    "note": "沿用本 Notebook 主示例的前置变量；Create a meandered path between two points."
+  },
+  "edaq.utils.geometry_utils.create_rectangle": {
+    "code": "shape.add_geometry(create_rectangle((0, 0), 2e-05, 1e-05), 'annotation', helper=True)",
+    "note": "沿用本 Notebook 主示例的前置变量；Create a rectangular polygon."
+  },
+  "edaq.utils.geometry_utils.distance": {
+    "code": "print(distance((0, 0), (3, 4)), rotate_point((1, 0), (0, 0), 90), midpoint((0, 0), (2, 0)))",
+    "note": "沿用本 Notebook 主示例的前置变量；Calculate Euclidean distance between two points."
+  },
+  "edaq.utils.geometry_utils.midpoint": {
+    "code": "print(distance((0, 0), (3, 4)), rotate_point((1, 0), (0, 0), 90), midpoint((0, 0), (2, 0)))",
+    "note": "沿用本 Notebook 主示例的前置变量；Calculate midpoint between two points."
+  },
+  "edaq.utils.geometry_utils.rotate_point": {
+    "code": "print(distance((0, 0), (3, 4)), rotate_point((1, 0), (0, 0), 90), midpoint((0, 0), (2, 0)))",
+    "note": "沿用本 Notebook 主示例的前置变量；Rotate a point around a center by given angle."
+  },
+  "edaq.utils.logger.get_logger": {
+    "code": "logging.basicConfig(level=logging.WARNING)\nlogger = get_logger(\"edaq.tutorial.other\")",
+    "note": "获取标准 logging Logger；默认继承应用配置。包仅注册 NullHandler，不重复添加控制台 handler。"
+  },
+  "edaq.utils.logger.set_log_level": {
+    "code": "set_log_level(logging.WARNING)",
+    "note": "统一 EDA-Q 包及子 logger 级别；控制台或文件 handler 由应用配置。"
+  },
+  "edaq.verification.component_regions": {
+    "code": "regions = component_regions(design)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.verification.conflicts": {
+    "code": "assert conflicts([('left', regions['Q00', 'base_metal', False]), ('right', regions['Q01', 'base_metal', False])], spacing=8) == []",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.verification.resolved_masks": {
+    "code": "masks = resolved_masks(design, regions)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  },
+  "edaq.verification.validate_compiled": {
+    "code": "report = validate_compiled(design)",
+    "note": "沿用本 Notebook 主示例的前置变量；调用此接口并读取结果。"
+  }
+}

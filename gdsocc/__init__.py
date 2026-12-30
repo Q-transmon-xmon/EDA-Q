@@ -1,1 +1,0 @@
-from gdsocc.polygon import *

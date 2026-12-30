@@ -1,0 +1,25 @@
+{
+  "model_sha256": "6f8d81e8a4e384cf562e3bd89b72c5e24df13b3608bf6f10b30b0c8493994f31",
+  "mean": [
+    3.7757951320234557,
+    4.374709337015206,
+    40.056259379010214,
+    69.94579556342813,
+    47.45995287302337
+  ],
+  "std": [
+    0.04408600205217914,
+    0.09614758328677034,
+    6.020705003566709,
+    4.846627835704229,
+    4.503571548806218
+  ],
+  "conditions": [
+    "f1_GHz",
+    "f2_GHz",
+    "g12_MHz",
+    "gr1_MHz",
+    "gr2_MHz"
+  ],
+  "origin": "exact checkpoint values; recomputed and verified on its own training subset"
+}

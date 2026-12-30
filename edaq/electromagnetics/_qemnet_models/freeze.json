@@ -1,0 +1,45 @@
+{
+  "created": "2026-12-10T11:53:21.875162+08:00",
+  "method": "equal mean of five independently seeded resonance-weighted MLPs",
+  "training_samples": 1245,
+  "validation_samples": 260,
+  "supplement_samples": 20,
+  "validation_metrics": {
+    "mean_NRMSE_percent": 7.648894786834717,
+    "P90_NRMSE_percent": 10.1203763961792,
+    "P95_NRMSE_percent": 10.85102024078369,
+    "max_NRMSE_percent": 23.812700271606445,
+    "count_over_10_percent": 27,
+    "global_NRMSE_percent": 7.886370120987739
+  },
+  "seeds": [
+    {
+      "seed": 20261215,
+      "source": "model.pt",
+      "sha256": "1d899c5074d000700e203d7ff69853fa0e6b6ec5cfc4a397dfda45358df8ece3"
+    },
+    {
+      "seed": 20261216,
+      "source": "member_2.pt",
+      "sha256": "6593e6ef10e65c8ec85c9eba502f5f22cff10995755a18e453aab1b412bbddb7"
+    },
+    {
+      "seed": 20261217,
+      "source": "member_3.pt",
+      "sha256": "b7938860e9c4bdd0cce61041ef8bb7d3f84f9c9cb7e03ab757ad6929b3a48f1d"
+    },
+    {
+      "seed": 20261218,
+      "source": "member_4.pt",
+      "sha256": "0bdcefadaa06f978e812bd1652313481135f238e8c6021c92b152498414ad34c"
+    },
+    {
+      "seed": 20261219,
+      "source": "member_5.pt",
+      "sha256": "af964015d3235a74d6f5c7983711144a435485de95c6ccea9922eb0709ed2f7d"
+    }
+  ],
+  "snapshot_manifest_sha256": "f5061a2c22772cb03eacaf58242d4ca118c414d8d1a01a4432d05b2e5e7d1891",
+  "test_responses_opened": false,
+  "selection_rule": "single fixed 5-seed candidate; no test feedback; checkpoint members frozen before test selection"
+}

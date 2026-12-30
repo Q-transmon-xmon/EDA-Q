@@ -1,8 +1,14 @@
 # Copyright Notice
 
+The following notice applies to the [original EDA-Q distribution](https://github.com/Q-transmon-xmon/EDA-Q/tree/8bbab1a99c75b147a747c5244955057ed418cf0b) and material derived from it. The v4 release reorganizes the source tree, documentation and packaging. The [v4 license](LICENSE) covers newly authored EDA-Q v4 code. Third-party notices remain in effect.
+
+Based on EDA-Q (original at: https://github.com/Q-transmon-xmon/EDA-Q).
+
+## Original notice
+
 © [2025] [EDA-Q]. All rights reserved.
 
-This project is licensed under the [Apache License 2.0] - see the [LICENSE](LICENSE) file for full details.
+This project is licensed under the [Apache License 2.0] - see the [LICENSE](LICENSE-APACHE-2.0) file for full details.
 
 ## Terms
 

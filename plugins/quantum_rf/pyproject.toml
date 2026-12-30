@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "edaq-quantum-rf"
+version = "0.2.0"
+description = "Compatibility package for the built-in EDA-Q QPDK adapter"
+requires-python = ">=3.12,<3.15"
+dependencies = ["edaq[qpdk]>=4.0.0,<5"]
+
+[tool.setuptools.packages.find]
+include = ["edaq_quantum_rf*"]

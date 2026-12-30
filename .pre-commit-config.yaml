@@ -1,0 +1,44 @@
+repos:
+  - repo: local
+    hooks:
+      - id: source-clean
+        name: Check source distribution
+        entry: python -B tools/check_clean.py
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: tutorial-sync
+        name: Check tutorial API coverage and clean sources
+        entry: python -B tools/check_tutorials.py
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: black
+        name: Format Python with Black
+        entry: python -m black
+        language: system
+        files: ^(edaq|tests|tools)/
+        types: [python]
+      - id: ruff
+        name: Lint Python with Ruff
+        entry: python -m ruff check
+        language: system
+        files: ^(edaq|tests|tools)/
+        types: [python]
+      - id: mypy
+        name: Type check EDA-Qv4
+        entry: python -m mypy edaq/
+        language: system
+        files: ^(edaq/|pyproject\.toml$)
+        pass_filenames: false
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+        args: ['--maxkb=1000']
+      - id: check-merge-conflict
+      - id: debug-statements
+

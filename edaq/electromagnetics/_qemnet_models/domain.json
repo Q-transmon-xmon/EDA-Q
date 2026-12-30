@@ -1,0 +1,43 @@
+{
+  "marginal_training_bounds": {
+    "pad_width": [
+      0.350041,
+      0.499993
+    ],
+    "pad_height": [
+      0.070023,
+      0.11
+    ],
+    "pad_gap": [
+      0.020007,
+      0.039996000000000004
+    ],
+    "resonator_length": [
+      6.001717,
+      7.997812
+    ],
+    "resonator_width": [
+      0.008007,
+      0.013999000000000001
+    ],
+    "resonator_gap": [
+      0.005001,
+      0.008999
+    ],
+    "coupling_length": [
+      0.250155,
+      0.449955
+    ],
+    "coupling_gap": [
+      0.004001,
+      0.011998
+    ],
+    "Lj": [
+      8.003151,
+      11.999758
+    ]
+  },
+  "train_size": 1245,
+  "source_data_sha256": "ad6d43f3df44e3b6ed246756369daea51731ebc720df14ceaf2333649c519095",
+  "split_sha256": "7d2c75b4fd885c3e5be7025b286184077188f73396030987d971695c1f01f1ee"
+}
