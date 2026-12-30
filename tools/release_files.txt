@@ -30,6 +30,8 @@ docs/desktop_distribution.md
 docs/development/testing.md
 docs/geosynth.md
 docs/images/edaq.png
+docs/images/q36-demo-en.gif
+docs/images/q36-demo-zh.gif
 docs/images/q36.gif
 docs/images/workbench-light.png
 docs/images/workbench.png

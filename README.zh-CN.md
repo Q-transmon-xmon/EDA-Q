@@ -13,7 +13,7 @@
 <p align="center">
   <a href="README.md">English</a> · <strong>简体中文</strong>
   <br>
-  <a href="#ai-如何参与设计与开发">智能化</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="docs/desktop.md">桌面工作台</a>　·　<a href="tutorials/README.md">分步教程</a>　·　<a href="plugins/flipchip_v1/README.md">工艺与器件库</a>　·　<a href="docs/agents/README.md">智能体接口</a>　·　<a href="CONTRIBUTING.md">参与开发</a>
+  <a href="#ai-如何参与设计与开发">智能化</a>　·　<a href="#q36-设计演示">视频演示</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="docs/desktop.md">桌面工作台</a>　·　<a href="tutorials/README.md">分步教程</a>　·　<a href="plugins/flipchip_v1/README.md">工艺与器件库</a>　·　<a href="docs/agents/README.md">智能体接口</a>　·　<a href="CONTRIBUTING.md">参与开发</a>
 </p>
 
 # EDA-Q
@@ -56,11 +56,17 @@ python -m edaq.desktop
 | 逐步运行设计教程 | `python -m pip install -e ".[notebook,qfoundry]"` | [11 本 Notebook 与可选依赖](tutorials/README.md) |
 | 从智能体调用设计工具 | `python -m pip install -e ".[agent]"` | [CLI 与 MCP 配置](docs/agents/README.md) |
 
+## Q36 设计演示
+
+从 6 × 6 拓扑中选取 Q14，计算能谱、搜索磁通偏置、优化读出腔，再对比两档网格的 Palace 场解。随后查看自动布局布线、四项专项 DRC 和双格式掩膜读回。视频采用 XY/Z 共线控制方案，共 138 个网络，与下方内置参考版的布线配置不同。
+
+[![Q36 中文演示，从拓扑设计、工作点调优到双片掩膜导出](docs/images/q36-demo-zh.gif)](https://github.com/Q-transmon-xmon/EDA-Q/releases/download/v4.0.0/EDA-Q-Q36-ZH.mp4)
+
+**[下载中文版视频](https://github.com/Q-transmon-xmon/EDA-Q/releases/download/v4.0.0/EDA-Q-Q36-ZH.mp4)** · [中文字幕](https://github.com/Q-transmon-xmon/EDA-Q/releases/download/v4.0.0/EDA-Q-Q36-ZH.srt) · [English](https://github.com/Q-transmon-xmon/EDA-Q/releases/download/v4.0.0/EDA-Q-Q36-EN.mp4)　 1080p · 1 分 03 秒 · 无声
+
 ## 在桌面探索 36 比特倒装芯片
 
 安装桌面依赖后，运行 `python -m edaq.desktop --q36`，或选择 **分析 → Q36 设计评审**。源码和 wheel 均内置 **Flip-Chip V1** 参考包，无需另找工艺目录。
-
-[![Q36 评审实机演示，从装配走线到拓扑、能谱、磁通调谐、电容矩阵及读出方案](docs/images/q36.gif)](docs/desktop.md#q36-设计评审)
 
 在 6 × 6 阵列中点选 **Q14**，查看与它相连的四个近邻。将跃迁频率设为 **4.55 GHz**，对称双结模型会给出约 **0.16323 Φ₀** 的磁通工作点。切到电磁提取页，可以对比 Palace 的两阶归档结果，或切换四种读出方案，查看每个通道的谐振腔长度、加载频率和耦合强度。
 

@@ -13,7 +13,7 @@
 <p align="center">
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
   <br>
-  <a href="#ai-assisted-design-and-development">AI workflows</a>　·　<a href="#quick-start">Quick start</a>　·　<a href="docs/desktop.md">Workbench</a>　·　<a href="tutorials/README.md">Notebooks</a>　·　<a href="plugins/flipchip_v1/README.md">Process kit</a>　·　<a href="docs/agents/clients.md">Agents</a>　·　<a href="CONTRIBUTING.md">Contribute</a>
+  <a href="#ai-assisted-design-and-development">AI workflows</a>　·　<a href="#q36-design-demo">Video</a>　·　<a href="#quick-start">Quick start</a>　·　<a href="docs/desktop.md">Workbench</a>　·　<a href="tutorials/README.md">Notebooks</a>　·　<a href="plugins/flipchip_v1/README.md">Process kit</a>　·　<a href="docs/agents/clients.md">Agents</a>　·　<a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
 # EDA-Q
@@ -54,11 +54,17 @@ Click **EN** at the upper right to switch to English. In the editable 3 × 3 exa
 | Interactive tutorials | `python -m pip install -e ".[notebook,qfoundry]"` | [11 notebooks and optional dependencies](tutorials/README.md) |
 | CLI and MCP tools | `python -m pip install -e ".[agent]"` | [Agent setup](docs/agents/clients.md) |
 
+## Q36 design demo
+
+Follow Q14 from a 6 × 6 topology through circuit analysis, flux tuning, resonator optimization and a comparison of saved Palace solutions. The demo then shows routing, four targeted design checks and mask readback. This shared XY/Z control design has 138 nets. The bundled reference below uses a different routing configuration.
+
+[![Q36 design demo with English captions, from topology and bias tuning through mask export](docs/images/q36-demo-en.gif)](https://github.com/Q-transmon-xmon/EDA-Q/releases/download/v4.0.0/EDA-Q-Q36-EN.mp4)
+
+**[Download the English video](https://github.com/Q-transmon-xmon/EDA-Q/releases/download/v4.0.0/EDA-Q-Q36-EN.mp4)** · [English subtitles](https://github.com/Q-transmon-xmon/EDA-Q/releases/download/v4.0.0/EDA-Q-Q36-EN.srt) · [中文版](https://github.com/Q-transmon-xmon/EDA-Q/releases/download/v4.0.0/EDA-Q-Q36-ZH.mp4)　 1080p · 1 min 03 s · No audio
+
 ## Inspect a 36-qubit flip-chip design
 
 Run `python -m edaq.desktop --q36` or choose **Analyze → Q36 design review**. Both the source archive and wheel include the **Flip-Chip V1** snapshot.
-
-[![Q36 reference review, including topology, spectrum, tuning and readout data](docs/images/q36.gif)](docs/desktop.md#q36-设计评审)
 
 Select Q14 to see its four neighbors. A target transition frequency of 4.55 GHz gives a bias near 0.16323 Φ₀ in the symmetric SQUID model. Compare archived Palace capacitance matrices at two finite element orders, then explore the nominal results for four readout variants.
 
